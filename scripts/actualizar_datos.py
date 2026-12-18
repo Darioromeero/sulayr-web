@@ -9,6 +9,7 @@ Uso: AEMET_API_KEY=... python scripts/actualizar_datos.py [ruta_salida]
 """
 import datetime as dt
 import json
+import re
 import os
 import sys
 import urllib.request
@@ -101,6 +102,39 @@ def dgt():
     return {"fuente": "DGT · Punto de Acceso Nacional (CC BY)", "incidencias": out}
 
 
+def cota_nieve(texto):
+    """Números de la frase 'cota de nieve ...' de AEMET, en orden."""
+    m = re.search(r"cota de nieve([^.]*)", texto or "", re.I)
+    return [int(x) for x in re.findall(r"(\d{4})", m.group(1))] if m else []
+
+
+def nieve_suelo(datos, previo):
+    """Estimación de hasta dónde hay nieve en el suelo (cota inferior del manto).
+
+    Mientras no tengamos el parte de Cetursa: baja con la cota de nieve que da
+    AEMET cuando nieva y sube despacio (unos 150 m/día) si el isocero está muy por
+    encima. Se guarda de una ejecución a otra a través de la versión publicada."""
+    hoy = dt.datetime.now(ZoneInfo("Europe/Madrid")).date().isoformat()
+    prev = (previo.get("nieve_suelo") or {}).get("cota")
+    obs, iso = [], None
+    for d in (datos.get("aemet") or {}).get("dias", []):
+        c = cota_nieve(d.get("pcp"))
+        if d.get("fecha", "9") < hoy and c:
+            obs.append(min(c))
+        elif d.get("fecha") == hoy:
+            if c:
+                obs.append(c[0])
+            m = re.search(r"(\d{3,4})", d.get("isocero") or "")
+            iso = int(m.group(1)) if m else None
+    cota = prev or (min(obs) if obs else (iso - 400 if iso else 2400))
+    if obs:
+        cota = min(cota, min(obs))
+    elif iso and iso - 300 > cota:
+        cota += 3
+    cota = max(1200, min(3300, cota))
+    return {"cota": cota, "fuente": "estimación SULAYR con AEMET", "hoy": hoy}
+
+
 def main():
     salida = sys.argv[1] if len(sys.argv) > 1 else "site/data/datos.json"
     datos = {"actualizado": dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds"),
@@ -124,6 +158,7 @@ def main():
             z["metno"] = metno(z)
         except Exception as e:
             datos["errores"].append(f"metno {z['id']}: {e}")
+    datos["nieve_suelo"] = nieve_suelo(datos, previo)
     os.makedirs(os.path.dirname(salida), exist_ok=True)
     with open(salida, "w", encoding="utf-8") as f:
         json.dump(datos, f, ensure_ascii=False, separators=(",", ":"))
