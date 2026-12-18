@@ -105,11 +105,20 @@ def main():
     salida = sys.argv[1] if len(sys.argv) > 1 else "site/data/datos.json"
     datos = {"actualizado": dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds"),
              "zonas": [dict(z) for z in ZONAS], "errores": []}
+    previo = {}
+    if os.environ.get("DATOS_PREVIOS"):  # última versión publicada, por si falla una fuente
+        try:
+            previo = json.loads(get(os.environ["DATOS_PREVIOS"]))
+        except Exception:
+            previo = {}
     for nombre, fn in (("aemet", aemet), ("dgt", dgt)):
         try:
             datos[nombre] = fn()
         except Exception as e:  # una fuente caída no tumba la web
             datos["errores"].append(f"{nombre}: {e}")
+            if previo.get(nombre):
+                datos[nombre] = previo[nombre]
+                datos[nombre]["copia_anterior"] = True
     for z in datos["zonas"]:
         try:
             z["metno"] = metno(z)
