@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SULAYR · Sierra Nevada en directo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--azul:#1B2A41;--azul2:#121d2e;--nieve:#F6F4EF;--arena:#C9B59A;--antra:#141C24;--pino:#44584A;--ok:#7fb38a;--warn:#e0b25c;--bad:#d9705e}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--azul2);color:var(--nieve);font-family:Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+h1,h2,h3,.num{font-family:"Space Grotesk",sans-serif;letter-spacing:-.01em}
+a{color:var(--arena)}
+#hero{position:relative;height:100svh;min-height:560px;overflow:hidden;background:linear-gradient(180deg,#0f1b2d 0%,#1B2A41 35%,#2c4666 62%,#22344f 100%)}
+#c3d{position:absolute;inset:0;width:100%;height:100%;display:block}
+#hero:before{content:'';position:absolute;inset:0;z-index:2;pointer-events:none;background:linear-gradient(90deg,rgba(18,29,46,.85) 0%,rgba(18,29,46,.55) 35%,rgba(18,29,46,0) 60%),linear-gradient(0deg,rgba(18,29,46,.9) 0%,rgba(18,29,46,0) 30%)}
+.hero-ui{position:absolute;left:0;right:0;top:0;padding:22px 24px;display:flex;justify-content:space-between;align-items:center;z-index:3}
+.brand{font-family:"Space Grotesk";font-weight:700;letter-spacing:.32em;font-size:15px}
+.live{font-size:12px;letter-spacing:.14em;text-transform:uppercase;display:flex;gap:8px;align-items:center;opacity:.85}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--ok);box-shadow:0 0 0 0 rgba(127,179,138,.7);animation:pulse 2s infinite}
+@keyframes pulse{70%{box-shadow:0 0 0 10px rgba(127,179,138,0)}100%{box-shadow:0 0 0 0 rgba(127,179,138,0)}}
+.hero-txt{position:absolute;left:24px;right:24px;bottom:9vh;z-index:3;pointer-events:none}
+@media(max-width:700px){.hero-txt{bottom:5vh}#hero:after{content:'';position:absolute;left:0;right:0;bottom:0;height:62%;background:linear-gradient(transparent,rgba(18,29,46,.92) 45%);z-index:2;pointer-events:none}.label3d{font-size:9px}.label3d b{font-size:11px}}
+.hero-txt .kicker{color:var(--arena);font-size:12px;letter-spacing:.28em;text-transform:uppercase;margin-bottom:14px}
+.hero-txt h1{font-size:clamp(38px,8vw,96px);line-height:.95;font-weight:700;max-width:12ch}
+.hero-txt p{margin-top:16px;max-width:42ch;opacity:.8;font-size:clamp(15px,1.6vw,18px)}
+.hero-stats{display:flex;gap:28px;margin-top:26px;flex-wrap:wrap}
+.hero-stats div{font-size:11px;letter-spacing:.16em;text-transform:uppercase;opacity:.75}
+.hero-stats b{display:block;font-family:"Space Grotesk";font-size:28px;letter-spacing:0;opacity:1;color:var(--nieve);font-weight:500;text-transform:none}
+.label3d{position:absolute;z-index:2;transform:translate(-50%,-100%);pointer-events:none;text-align:center;font-size:11px;letter-spacing:.14em;text-transform:uppercase;white-space:nowrap;transition:opacity .3s}
+.label3d b{display:block;font-family:"Space Grotesk";font-size:13px;letter-spacing:.04em;color:var(--arena)}
+.label3d:after{content:"";display:block;width:1px;height:26px;background:linear-gradient(var(--nieve),transparent);margin:4px auto 0}
+.luz{position:absolute;right:24px;top:62px;z-index:4;display:flex;gap:6px;align-items:center;flex-wrap:wrap;justify-content:flex-end}.luz span{font-size:10px;letter-spacing:.2em;text-transform:uppercase;opacity:.6;margin-right:4px}.luz button{background:rgba(18,29,46,.35);backdrop-filter:blur(6px);border:1px solid rgba(246,244,239,.25);color:var(--nieve);padding:6px 11px;border-radius:99px;font:500 11px Inter;cursor:pointer}.luz button.on{background:var(--nieve);color:var(--azul)}@media(max-width:700px){.luz{left:18px;right:18px;justify-content:flex-start;top:58px}}
+.scroll{position:absolute;right:24px;bottom:24px;z-index:3;font-size:11px;letter-spacing:.2em;text-transform:uppercase;opacity:.6}
+section{padding:96px 24px;max-width:1180px;margin:0 auto}
+.sec-k{color:var(--arena);font-size:12px;letter-spacing:.28em;text-transform:uppercase;margin-bottom:12px}
+section h2{font-size:clamp(30px,5vw,56px);line-height:1;margin-bottom:18px;font-weight:700}
+.lead{opacity:.75;max-width:60ch;margin-bottom:36px;line-height:1.55}
+.grid{display:grid;gap:16px}
+.g3{grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}
+.card{background:rgba(246,244,239,.04);border:1px solid rgba(246,244,239,.1);border-radius:18px;padding:22px;backdrop-filter:blur(6px);transition:transform .4s,border-color .4s}
+.card:hover{transform:translateY(-3px);border-color:rgba(201,181,154,.45)}
+.verdict{display:grid;grid-template-columns:auto 1fr;gap:26px;align-items:center;padding:30px}
+.light{width:96px;height:96px;flex-shrink:0;border-radius:50%;display:grid;place-items:center;font-family:"Space Grotesk";font-weight:700;font-size:15px;letter-spacing:.1em;color:var(--antra)}
+.verdict h3{font-size:clamp(22px,3vw,34px);line-height:1.1;margin-bottom:8px}
+.verdict p{opacity:.75;line-height:1.5}
+.zones{margin-top:16px}
+.zone .alt{font-size:11px;letter-spacing:.2em;text-transform:uppercase;opacity:.6}
+.zone h3{font-size:22px;margin:4px 0 14px}
+.kv{display:flex;justify-content:space-between;padding:9px 0;border-top:1px solid rgba(246,244,239,.08);font-size:14px}
+.kv span:first-child{opacity:.65}
+.kv .num{font-size:17px}
+.pill{display:inline-block;padding:3px 10px;border-radius:99px;font-size:11px;letter-spacing:.08em;font-weight:600}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{padding:11px 10px;text-align:right;border-bottom:1px solid rgba(246,244,239,.08);white-space:nowrap}
+th:first-child,td:first-child{text-align:left}
+th{font-size:11px;letter-spacing:.14em;text-transform:uppercase;opacity:.6;font-weight:500}
+tr.media td{color:var(--arena);font-weight:600;border-top:1px solid var(--arena)}
+.tablewrap{overflow-x:auto}
+.tabs{display:flex;gap:8px;margin-bottom:18px;flex-wrap:wrap}
+.tabs button{background:none;border:1px solid rgba(246,244,239,.25);color:var(--nieve);padding:8px 16px;border-radius:99px;font:500 13px Inter;cursor:pointer}
+.tabs button.on{background:var(--nieve);color:var(--azul)}
+.agree{margin-top:16px;display:flex;gap:10px;align-items:center;font-size:14px;opacity:.85}
+.bar{height:6px;border-radius:9px;background:rgba(246,244,239,.1);flex:1;max-width:240px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--arena)}
+.others{margin-top:28px}
+.others a,.others span{display:inline-block;margin:6px 8px 0 0;padding:7px 14px;border-radius:99px;border:1px solid rgba(246,244,239,.18);font-size:13px;text-decoration:none;color:var(--nieve)}
+.note{font-size:12px;opacity:.55;margin-top:14px;line-height:1.5}
+.sun{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:16px}
+.sun .num{font-size:34px}
+.arc{height:140px;margin:10px 0 26px}
+.story{min-height:240px;display:flex;flex-direction:column;justify-content:flex-end;background:linear-gradient(160deg,rgba(201,181,154,.16),rgba(27,42,65,.2));position:relative;overflow:hidden}
+.story .big{position:absolute;top:14px;right:18px;font-family:"Space Grotesk";font-size:64px;font-weight:700;opacity:.12}
+.story h3{font-size:22px;margin-bottom:8px}
+.story p{opacity:.75;line-height:1.5;font-size:14px}
+.aemet .ah{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap;margin-bottom:14px}.aemet h3{font-size:20px}.aemet .src{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--arena)}.aemet .tx{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px 22px}.aemet .tx div{font-size:14px;line-height:1.5;opacity:.85}.aemet .tx b{display:block;font-size:11px;letter-spacing:.16em;text-transform:uppercase;opacity:.6;font-weight:500;margin-bottom:3px}.aemet .nums{display:flex;gap:26px;flex-wrap:wrap;margin-top:18px;padding-top:14px;border-top:1px solid rgba(246,244,239,.08)}.aemet .nums div{font-size:11px;letter-spacing:.14em;text-transform:uppercase;opacity:.7}.aemet .nums span{display:block;font-family:'Space Grotesk';font-size:22px;letter-spacing:0;text-transform:none;opacity:1;color:var(--nieve)}
+.road{display:flex;gap:18px;align-items:center}
+footer{padding:60px 24px 80px;text-align:center;border-top:1px solid rgba(246,244,239,.08);font-size:12px;opacity:.7;line-height:1.7}
+footer .brand{display:block;margin-bottom:10px;font-size:18px;opacity:1}
+.reveal{opacity:0;transform:translateY(24px);transition:opacity .9s,transform .9s}
+.reveal.in{opacity:1;transform:none}
+.proto{position:fixed;left:12px;bottom:12px;z-index:9;background:var(--arena);color:var(--antra);font-size:11px;font-weight:600;padding:6px 10px;border-radius:8px;letter-spacing:.06em}
+@media(max-width:640px){.verdict{grid-template-columns:1fr;text-align:left}.light{width:72px;height:72px}section{padding:72px 18px}}
+</style>
+</head>
+<body>
+<div class="proto">BETA</div>
+<header id="hero">
+  <canvas id="c3d"></canvas>
+  <div id="labels"></div>
+  <div class="hero-ui"><div class="brand">SULAYR</div><div class="live"><span class="dot"></span><span id="liveTxt">En directo</span></div></div>
+  <div class="hero-txt">
+    <div class="kicker">Sierra Nevada · Granada</div>
+    <h1>El sur también tiene altura.</h1>
+    <p>Todo lo que miras antes de subir, en un solo sitio y en directo. Así la ves desde Granada, con la luz que tiene ahora mismo y la nieve hasta la cota de hoy.</p>
+    <div class="hero-stats">
+      <div>Veleta<b id="hsT">—</b></div>
+      <div>Viento cumbre<b id="hsW">—</b></div>
+      <div>Isocero<b id="hsI">—</b></div>
+    </div>
+  </div>
+  <div class="luz" id="luzbtn"><span>Luz</span><button data-l="ahora">Ahora</button><button data-l="amanecer">Amanecer</button><button data-l="dia">Día</button><button data-l="atardecer">Atardecer</button><button data-l="noche">Noche</button></div>
+  <div class="scroll">Desliza ↓</div>
+</header>
+
+<section id="hoy" class="reveal">
+  <div class="sec-k">01 · ¿Subo hoy?</div>
+  <h2>Hoy en la sierra</h2>
+  <p class="lead">Un veredicto en una frase, calculado con la predicción oficial de montaña de AEMET y el modelo europeo vía MET Norway, para tres cotas. Se actualiza solo cada 30 minutos.</p>
+  <div class="card verdict"><div class="light" id="vLight">…</div><div><h3 id="vTitle">Cargando datos…</h3><p id="vText"></p></div></div>
+  <div class="grid g3 zones" id="zones"></div>
+  <div class="card aemet" id="aemetCard" style="margin-top:16px"></div>
+  <p class="note">Aludes: Sierra Nevada no tiene boletín oficial de aludes de AEMET. Fuera de pista, consulta siempre el boletín voluntario de NivoSur y lleva ARVA, pala y sonda.</p>
+</section>
+
+<section id="comparador" class="reveal">
+  <div class="sec-k">02 · Comparador</div>
+  <h2>Qué dice cada fuente</h2>
+  <p class="lead">AEMET, el servicio oficial, frente a MET Norway, que usa el modelo europeo ECMWF, el mismo que está detrás de muchas de las webs que miras. Uno al lado del otro, con la media y cuánto coinciden.</p>
+  <div class="tabs" id="tabs"></div>
+  <div class="card tablewrap"><table id="cmp"></table></div>
+  <div class="agree"><span>Coincidencia entre modelos</span><div class="bar"><i id="agreeBar" style="width:0"></i></div><b id="agreeTxt">—</b></div>
+  <div class="others"><div class="sec-k" style="margin-top:26px">Contrasta también en</div>
+    <a href="https://www.aemet.es/es/eltiempo/prediccion/montana?p=nev1" target="_blank" rel="noopener">AEMET montaña</a>
+    <a href="https://www.windy.com/37.056/-3.366" target="_blank" rel="noopener">Windy</a>
+    <a href="https://www.meteoblue.com/es/tiempo/semana/pico-veleta_espa%C3%B1a_2509963" target="_blank" rel="noopener">Meteoblue</a>
+    <a href="https://www.snow-forecast.com/resorts/Sierra-Nevada/6day/top" target="_blank" rel="noopener">Snow-forecast</a>
+    <a href="https://www.meteored.com/esqui/espana/sierra-nevada" target="_blank" rel="noopener">Meteored</a>
+    <a href="https://www.bergfex.es/sierranevada/wetter/" target="_blank" rel="noopener">bergfex</a>
+    <span>Infonieve</span>
+  </div>
+  <p class="note">* AEMET da el isocero en atmósfera libre; para MET Norway se estima con la temperatura de Pradollano (6,5 °C por cada 1.000 m). Nieve ≈ precipitación con temperatura bajo 0,5 °C (1 mm ≈ 1 cm). El viento de MET Norway es a 10 m y no representa la cumbre, por eso no se compara.</p>
+</section>
+
+<section id="acceso" class="reveal">
+  <div class="sec-k">03 · Cómo subir</div>
+  <h2>Carretera A-395</h2>
+  <p class="lead">Incidencias, cadenas y cortes en directo desde la DGT, con el autobús y el parking al lado.</p>
+  <div class="grid g3">
+    <div class="card"><h3 style="font-size:19px;margin-bottom:6px">Estado de los accesos</h3><p class="num" id="dgtStatus" style="font-size:18px;margin-bottom:8px">—</p><div id="dgtList"></div><p class="note">Fuente: DGT · Punto de Acceso Nacional. A-395, A-4025, GR-3200/3201 y municipios de la subida. <a href="https://infocar.dgt.es/etraffic/" target="_blank" rel="noopener">Mapa de la DGT</a></p></div>
+    <div class="card"><h3 style="font-size:19px;margin-bottom:6px">Autobús Granada – Sierra Nevada</h3><p class="note" style="opacity:.75">Horarios y billetes en la web del operador. <a href="https://www.alsa.es" target="_blank" rel="noopener">alsa.es</a></p></div>
+    <div class="card"><h3 style="font-size:19px;margin-bottom:6px">Antes de salir</h3><p class="note" style="opacity:.75">Cota de nieve de hoy: <b id="accIso">—</b>. Por encima de ella, cadenas o neumáticos de invierno.</p></div>
+  </div>
+</section>
+
+<section id="luz" class="reveal">
+  <div class="sec-k">04 · La luz</div>
+  <h2>Hora dorada en el Veleta</h2>
+  <p class="lead">Calculado al minuto para la cumbre del Veleta (3.396 m). Para la foto, para el último descenso o para salir de noche hacia el Mulhacén.</p>
+  <svg class="arc" id="arc" viewBox="0 0 1000 140" preserveAspectRatio="none"></svg>
+  <div class="sun">
+    <div class="card"><div class="sec-k">Amanecer</div><div class="num" id="sRise">—</div></div>
+    <div class="card"><div class="sec-k">Hora dorada mañana</div><div class="num" id="sGm">—</div></div>
+    <div class="card"><div class="sec-k">Hora dorada tarde</div><div class="num" id="sGe">—</div></div>
+    <div class="card"><div class="sec-k">Atardecer</div><div class="num" id="sSet">—</div></div>
+  </div>
+</section>
+
+<section id="historias" class="reveal">
+  <div class="sec-k">05 · Historias de la sierra</div>
+  <h2>Lo que no te cuentan en la pista</h2>
+  <div class="grid g3">
+    <div class="card story"><div class="big">3.479</div><h3>El techo de la península</h3><p>El Mulhacén es la cima más alta de la península ibérica. Está aquí, en el sur.</p></div>
+    <div class="card story"><div class="big">1879</div><h3>Mulhacén – África</h3><p>Desde su cumbre se midió el enlace geodésico que unió Europa con Argelia por encima del mar.</p></div>
+    <div class="card story"><div class="big">Sulayr</div><h3>El monte del sol</h3><p>Así llamaban en al-Ándalus a Sierra Nevada, del latín Solorius. Hemos recuperado el nombre.</p></div>
+  </div>
+</section>
+
+<footer>
+  <span class="brand">SULAYR</span>
+  Montaña del sur. · <a href="https://instagram.com/sulayr.sn" target="_blank" rel="noopener">@sulayr.sn</a><br>
+  Predicción de montaña: © AEMET. Previsión por cotas: MET Norway (CC BY 4.0). Tráfico: DGT (CC BY). Relieve: obra derivada de MDT25 © Instituto Geográfico Nacional, CC BY 4.0, scne.es.<br>
+  Datos orientativos. En montaña, decide tú con tu experiencia y consulta las fuentes oficiales.
+</footer>
+
+<script type="importmap">{"imports":{"three":"https://unpkg.com/three@0.160.0/build/three.module.js"}}</script>
+<script type="module">
+import * as THREE from 'three';
+
+const B={w:-3.70,e:-3.10,n:37.24,s:36.95};
+const PEAKS=[{n:"Veleta",a:3396,lat:37.0563,lon:-3.3660},{n:"Mulhacén",a:3479,lat:37.0533,lon:-3.3110},{n:"Pradollano",a:2100,lat:37.0956,lon:-3.3966},{n:"Granada",a:738,lat:37.1773,lon:-3.5986,city:1}];
+const loadImg=src=>new Promise(r=>{const i=new Image();i.onload=()=>r(i);i.src=src});
+const [himg,gimg,cimg]=await Promise.all([loadImg('assets/relieve.png'),loadImg('assets/normales_global.webp'),loadImg('assets/normales_cumbres.webp')]);
+const W=himg.width,H=himg.height,cv=document.createElement('canvas');cv.width=W;cv.height=H;const cx=cv.getContext('2d');cx.drawImage(himg,0,0);
+const px=cx.getImageData(0,0,W,H).data,hts=new Float32Array(W*H);for(let i=0;i<W*H;i++)hts[i]=px[4*i]*256+px[4*i+1];
+const canvas=document.getElementById('c3d');
+const renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+const scene=new THREE.Scene();
+const cam=new THREE.PerspectiveCamera(24,1,0.02,100);
+const SX=16,SZ=SX*(0.29*111)/(0.60*88.9),VS=(SX/(0.60*88.9))/1000*1.9;
+const geo=new THREE.PlaneGeometry(SX,SZ,W-1,H-1);geo.rotateX(-Math.PI/2);
+const pos=geo.attributes.position;for(let i=0;i<pos.count;i++)pos.setY(i,hts[i]*VS);geo.computeVertexNormals();
+const mkT=i=>{const t=new THREE.Texture(i);t.needsUpdate=true;t.anisotropy=renderer.capabilities.getMaxAnisotropy();t.minFilter=THREE.LinearMipmapLinearFilter;return t};
+const uni={uNG:{value:mkT(gimg)},uNC:{value:mkT(cimg)},uIso:{value:2000},uVS:{value:VS},uSun:{value:new THREE.Vector3(-.75,.42,.5).normalize()},uSunCol:{value:new THREE.Color(1,.97,.94)},uShadowCol:{value:new THREE.Color(.46,.55,.72)},uLit:{value:1},uAmb:{value:.45},uLow:{value:new THREE.Color(.07,.11,.18)},uMid:{value:new THREE.Color(.15,.22,.33)},fogColor:{value:new THREE.Color(0x22344f)},fogNear:{value:3},fogFar:{value:16}};
+const mat=new THREE.ShaderMaterial({uniforms:uni,fog:true,
+vertexShader:`varying float vH;varying vec3 vN;varying vec2 vXZ;varying vec2 vUv;uniform float uVS;varying float vFog;void main(){vH=position.y/uVS;vN=normal;vXZ=position.xz;vUv=uv;vec4 mv=modelViewMatrix*vec4(position,1.);vFog=-mv.z;gl_Position=projectionMatrix*mv;}`,
+fragmentShader:`varying float vH;varying vec3 vN;varying vec2 vXZ;varying vec2 vUv;varying float vFog;uniform sampler2D uNG;uniform sampler2D uNC;
+vec3 dn(vec3 t){return normalize(vec3(t.r*2.-1.,t.b,t.g*2.-1.));}
+
+float hs(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
+float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hs(i),hs(i+vec2(1,0)),f.x),mix(hs(i+vec2(0,1)),hs(i+1.),f.x),f.y);}
+uniform float uIso;uniform vec3 uSun;uniform vec3 uSunCol;uniform vec3 uShadowCol;uniform float uLit;uniform float uAmb;uniform vec3 uLow;uniform vec3 uMid;uniform vec3 fogColor;uniform float fogNear;uniform float fogFar;
+void main(){vec3 n=dn(texture2D(uNG,vUv).rgb);vec2 cu=vec2((vUv.x*.6-.2)/.3,(vUv.y*.29-.03)/.18);if(cu.x>0.&&cu.x<1.&&cu.y>0.&&cu.y<1.){float e=smoothstep(0.,.03,min(min(cu.x,1.-cu.x),min(cu.y,1.-cu.y)));n=normalize(mix(n,dn(texture2D(uNC,cu).rgb),e));}float d=max(dot(n,uSun),0.);
+float t=smoothstep(700.,2400.,vH);vec3 c=mix(uLow,uMid,t)*(uAmb+uLit*.9*d);
+float nz=vn(vXZ*9.)*.6+vn(vXZ*23.)*.4;float isoL=uIso+n.z*220.+(nz-.5)*160.;float s=smoothstep(isoL-60.,isoL+120.,vH)*smoothstep(.30,.62,n.y);
+vec3 sl=mix(uShadowCol,uSunCol,smoothstep(.05,.75,d)*uLit);
+c=mix(c,sl,s);
+float cl=mod(vH,100.);float fw=fwidth(vH)*1.2;float line=1.-smoothstep(0.,fw,min(cl,100.-cl));c=mix(c,c+vec3(.05,.06,.08),line*.5*(1.-s));
+float iso=1.-smoothstep(0.,10.,abs(vH-isoL+30.));c=mix(c,vec3(.79,.71,.60),iso*.55*smoothstep(.3,.6,n.y));
+float f=smoothstep(fogNear,fogFar,vFog);c=mix(c,fogColor,f*mix(.8,.28,s));
+gl_FragColor=vec4(c,1.);}`,extensions:{derivatives:true}});
+scene.add(new THREE.Mesh(geo,mat));
+function toXZ(lat,lon){return[(lon-B.w)/(B.e-B.w)*SX-SX/2,(B.n-lat)/(B.n-B.s)*SZ-SZ/2]}
+function hAt(lat,lon){const i=Math.max(0,Math.min(W-1,Math.round((lon-B.w)/(B.e-B.w)*(W-1)))),j=Math.max(0,Math.min(H-1,Math.round((B.n-lat)/(B.n-B.s)*(H-1))));return hts[j*W+i]}
+let LIGHTS;
+// luces: Granada y Pradollano
+(()=>{const P=[],C=[];const add=(lat,lon,r,n,maxH,warm)=>{let k=0,tries=0;while(k<n&&tries<n*20){tries++;const a=Math.random()*6.283,rr=Math.sqrt(Math.random())*r,la=lat+Math.sin(a)*rr*0.9,lo=lon+Math.cos(a)*rr*1.25;const h=hAt(la,lo);if(h>maxH)continue;const[x,z]=toXZ(la,lo);P.push(x,h*VS+.006,z);const w=.75+Math.random()*.25;C.push(1,.72*w,.38*w);k++}};
+ add(37.177,-3.60,.03,1800,800);add(37.19,-3.65,.03,700,760);add(37.14,-3.62,.03,500,760);add(37.0956,-3.3966,.008,420,2400);
+ const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));g.setAttribute('color',new THREE.Float32BufferAttribute(C,3));
+ const tex=(()=>{const c=document.createElement('canvas');c.width=c.height=32;const x=c.getContext('2d');const gr=x.createRadialGradient(16,16,0,16,16,16);gr.addColorStop(0,'rgba(255,255,255,1)');gr.addColorStop(.3,'rgba(255,220,160,.6)');gr.addColorStop(1,'rgba(255,200,120,0)');x.fillStyle=gr;x.fillRect(0,0,32,32);return new THREE.CanvasTexture(c)})();
+ LIGHTS=new THREE.PointsMaterial({size:.03,map:tex,vertexColors:true,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,sizeAttenuation:true});scene.add(new THREE.Points(g,LIGHTS))})();
+const labels=document.getElementById('labels');
+PEAKS.forEach(p=>{const[x,z]=toXZ(p.lat,p.lon);p.v=new THREE.Vector3(x,hAt(p.lat,p.lon)*VS+.03,z);p.el=document.createElement('div');p.el.className='label3d';p.el.innerHTML=p.city?`<b>${p.n}</b>`:`<b>${p.n}</b>${p.a.toLocaleString('es-ES')} m`;labels.appendChild(p.el)});
+const [vx,vz]=toXZ(37.065,-3.36),target=new THREE.Vector3(vx,2300*VS,vz);
+const [cx0,cz0]=toXZ(37.205,-3.685),camH=1150*VS;
+function resize(){const r=canvas.getBoundingClientRect();renderer.setSize(r.width,r.height,false);cam.aspect=r.width/r.height;cam.fov=r.width<700?26:17;if(r.width>900)cam.setViewOffset(r.width,r.height,-r.width*.14,-r.height*.02,r.width,r.height);else cam.setViewOffset(r.width,r.height,0,r.height*.1,r.width,r.height);cam.updateProjectionMatrix()}
+addEventListener('resize',resize);resize();
+let mx=0,my=0;addEventListener('pointermove',e=>{mx=e.clientX/innerWidth-.5;my=e.clientY/innerHeight-.5});
+
+// --- luz real según la hora
+function sunPos(ms,lat,lon){const r=Math.PI/180,d=ms/86400000-10957.5,M=r*(357.5291+.98560028*d),C=r*(1.9148*Math.sin(M)+.02*Math.sin(2*M)+.0003*Math.sin(3*M)),L=M+C+r*102.9372+Math.PI,e=r*23.4397,dec=Math.asin(Math.sin(e)*Math.sin(L)),ra=Math.atan2(Math.sin(L)*Math.cos(e),Math.cos(L)),H=r*(280.16+360.9856235*d)+r*lon-ra,p=r*lat;
+ const alt=Math.asin(Math.sin(p)*Math.sin(dec)+Math.cos(p)*Math.cos(dec)*Math.cos(H)),A=Math.atan2(Math.sin(H),Math.cos(H)*Math.sin(p)-Math.tan(dec)*Math.cos(p));return{alt:alt/r,A}}
+const KF=[ // alt solar, parámetros
+ {a:-14,sun:[1,.6,.4],lit:.22,amb:.28,sc:[.55,.62,.80],sh:[.13,.18,.30],low:[.03,.05,.10],mid:[.07,.11,.19],fog:[.05,.08,.14],top:'#060b16',hor:'#13213a',lights:1},
+ {a:-4,sun:[1,.75,.86],lit:.45,amb:.34,sc:[.86,.78,.90],sh:[.30,.38,.58],low:[.06,.10,.17],mid:[.13,.19,.30],fog:[.13,.20,.31],top:'#0f1b2d',hor:'#3b4f74',lights:.8},
+ {a:3,sun:[1,.8,.72],lit:.95,amb:.36,sc:[1,.74,.64],sh:[.40,.45,.64],low:[.08,.12,.19],mid:[.17,.23,.33],fog:[.24,.30,.42],top:'#1B2A41',hor:'#8a6f78',lights:.35},
+ {a:16,sun:[1,.98,.95],lit:1,amb:.45,sc:[1,.98,.95],sh:[.48,.56,.73],low:[.09,.14,.22],mid:[.19,.27,.38],fog:[.27,.37,.51],top:'#1f3a5c',hor:'#5d7fa3',lights:0}];
+const hx=h=>[parseInt(h.slice(1,3),16),parseInt(h.slice(3,5),16),parseInt(h.slice(5,7),16)],lc=(a,b,k)=>a.map((x,i)=>x+(b[i]-x)*k),rgb=a=>`rgb(${a.map(Math.round)})`;
+function sky(alt){let i=0;while(i<KF.length-2&&alt>KF[i+1].a)i++;const A=KF[i],B=KF[i+1],k=Math.max(0,Math.min(1,(alt-A.a)/(B.a-A.a)));const o={};for(const key of['sun','sc','sh','low','mid','fog'])o[key]=lc(A[key],B[key],k);for(const key of['lit','amb','lights'])o[key]=A[key]+(B[key]-A[key])*k;o.top=lc(hx(A.top),hx(B.top),k);o.hor=lc(hx(A.hor),hx(B.hor),k);return o}
+let TOVR=null;const hero=document.getElementById('hero');
+function applyLight(ms){const sp=sunPos(ms,37.0563,-3.366),o=sky(sp.alt);const ca=Math.cos(Math.max(sp.alt,4)*Math.PI/180);
+ const dir=sp.alt>-4?new THREE.Vector3(-Math.sin(sp.A)*ca,Math.sin(Math.max(sp.alt,4)*Math.PI/180),Math.cos(sp.A)*ca):new THREE.Vector3(-.4,.7,.35);
+ const L=(u,v,k)=>u.lerp(v,k),kk=.06;
+ L(uni.uSun.value,dir.normalize(),kk);uni.uSun.value.normalize();
+ const C=(u,a)=>u.lerp(new THREE.Color(a[0]*o.sun[0],a[1]*o.sun[1],a[2]*o.sun[2]),kk);
+ uni.uSunCol.value.lerp(new THREE.Color(...o.sc),kk);uni.uShadowCol.value.lerp(new THREE.Color(...o.sh),kk);uni.uLow.value.lerp(new THREE.Color(...o.low),kk);uni.uMid.value.lerp(new THREE.Color(...o.mid),kk);uni.fogColor.value.lerp(new THREE.Color(...o.fog),kk);
+ uni.uLit.value+=(o.lit-uni.uLit.value)*kk;uni.uAmb.value+=(o.amb-uni.uAmb.value)*kk;if(LIGHTS)LIGHTS.opacity+=(o.lights-LIGHTS.opacity)*kk;
+ hero.style.background=`linear-gradient(180deg,${rgb(o.top)} 0%,${rgb(lc(o.top,o.hor,.5))} 40%,${rgb(o.hor)} 66%,${rgb(o.fog.map(x=>x*255))} 100%)`;return sp}
+const sunT=sunTimes(Date.now(),37.0563,-3.366,3396),today=new Date();
+const PRESETS={ahora:null,amanecer:+sunT.rise+25*60000,dia:new Date(today.getFullYear(),today.getMonth(),today.getDate(),13,30).getTime(),atardecer:+sunT.set-12*60000,noche:new Date(today.getFullYear(),today.getMonth(),today.getDate(),22,0).getTime()};
+const q=new URLSearchParams(location.search).get('luz');if(q&&q in PRESETS)TOVR=PRESETS[q];
+document.querySelectorAll('#luzbtn button').forEach(b=>{if((TOVR===null&&b.dataset.l==='ahora')||PRESETS[b.dataset.l]===TOVR)b.classList.add('on');b.onclick=()=>{TOVR=PRESETS[b.dataset.l];document.querySelectorAll('#luzbtn button').forEach(x=>x.classList.toggle('on',x===b))}});
+for(let i=0;i<120;i++)applyLight(TOVR??Date.now());
+const t0=performance.now();
+function frame(now){applyLight(TOVR??Date.now());const t=(now-t0)/1000;
+ const intro=Math.min(t/7,1),e=1-Math.pow(1-intro,3);
+ const sway=Math.sin(t*.05)*.5+mx*.8;
+ cam.position.set(cx0+sway*.6,camH+1.4*(1-e)-my*.08,cz0-.8*(1-e));cam.lookAt(target.x,target.y,target.z);
+ renderer.render(scene,cam);
+ const r=canvas.getBoundingClientRect();
+ PEAKS.forEach(p=>{const v=p.v.clone().project(cam);p.el.style.left=(v.x+1)/2*r.width+'px';p.el.style.top=(1-v.y)/2*r.height+'px';p.el.style.opacity=(v.z<1&&e>.85)?1:0});
+ requestAnimationFrame(frame)}
+requestAnimationFrame(frame);
+// --- reveal
+const io=new IntersectionObserver(es=>es.forEach(x=>x.isIntersecting&&x.target.classList.add('in')),{threshold:.12});
+document.querySelectorAll('.reveal').forEach(s=>io.observe(s));
+// --- datos (data/datos.json, generado cada 30 min por GitHub Actions: AEMET + MET Norway + DGT)
+const f0=x=>x==null||isNaN(x)?'—':Math.round(x).toLocaleString('es-ES');
+const avg=a=>{a=a.filter(x=>x!=null&&!isNaN(x));return a.length?a.reduce((s,x)=>s+x,0)/a.length:null};
+const TZ='Europe/Madrid';
+const ymd=d=>d.toLocaleDateString('sv-SE',{timeZone:TZ});
+const hMad=d=>+d.toLocaleString('en-GB',{timeZone:TZ,hour:'2-digit',hour12:false});
+const HOY=new Date(),D0=hMad(HOY)>=17?1:0;
+const fechaDia=k=>{const d=new Date(HOY);d.setDate(d.getDate()+k);return ymd(d)};
+let J=null,DAY=D0;
+function zdia(z,fecha){const H=(z.metno&&z.metno.horas)||[];
+ const dia=H.filter(h=>ymd(new Date(h.t))===fecha);if(!dia.length)return null;
+ const sol=dia.filter(h=>{const x=hMad(new Date(h.t));return x>=9&&x<=16});const S=sol.length?sol:dia;
+ let nieve=0,lluvia=0;dia.forEach(h=>{if(h.precip==null)return;if(h.temp!=null&&h.temp<=0.5)nieve+=h.precip;else lluvia+=h.precip});
+ return{temp:avg(S.map(h=>h.temp)),viento:Math.max(...S.map(h=>h.viento||0)),nubes:avg(S.map(h=>h.nubes)),nieve,lluvia}}
+function adia(fecha){return J&&J.aemet&&(J.aemet.dias||[]).find(d=>d.fecha===fecha)||null}
+const num=s=>{const m=String(s||'').match(/(\d{2,4})/);return m?+m[1]:null};
+function isoMet(fecha){const z=zdia(J.zonas[0],fecha);return z&&z.temp!=null?J.zonas[0].alt+z.temp*154:null}
+function isoMedia(fecha){return avg([num((adia(fecha)||{}).isocero),isoMet(fecha)])}
+function lugarAemet(fecha,nombre){const d=adia(fecha);const l=d&&(d.lugares||[]).find(x=>x.nombre===nombre);return l?(l.minima+l.maxima)/2:null}
+function render(){
+ const F=fechaDia(D0),a=adia(F),zV=zdia(J.zonas[2],F),zB=zdia(J.zonas[1],F);
+ const vc=num(a&&a.v3000),iso=isoMedia(F),sn=zB?zB.nieve:0,txtV=(a&&a.viento||'').toLowerCase();
+ // hero: temperatura actual en el Veleta
+ const ahora=(J.zonas[2].metno.horas||[]).reduce((b,h)=>Math.abs(new Date(h.t)-HOY)<Math.abs(new Date(b.t)-HOY)?h:b,J.zonas[2].metno.horas[0]);
+ document.getElementById('hsT').textContent=f0(ahora&&ahora.temp)+' °C';
+ document.getElementById('hsW').textContent=vc!=null?f0(vc)+' km/h':'—';
+ document.getElementById('hsI').textContent=f0(iso)+' m';
+ document.getElementById('accIso').textContent=f0(iso)+' m';
+ if(iso)uni.uIso.value=Math.max(1200,Math.min(3500,iso));
+ let col="var(--ok)",lab="SÍ",ti="Buen día para subir",tx="Sin viento fuerte en cumbre ni grandes nevadas previstas.";
+ if(vc>=50||/muy fuerte|intervalos fuertes/.test(txtV)||sn>=15){col="var(--warn)";lab="OJO";ti="Día de precaución";
+  tx=sn>=15?`Unos ${f0(sn)} cm de nieve nueva a 2.700 m: buen día de nieve, carretera complicada.`:`AEMET avisa: ${a.viento.replace(/\.$/,'')}. Posibles cierres de remontes altos.`}
+ if(vc>=80||/huracanad/.test(txtV)){col="var(--bad)";lab="NO";ti="Mejor otro día";tx=`AEMET da ${a.v3000} a 3.000 m. Viento muy fuerte en la parte alta.`}
+ if(lab==="SÍ"&&zB&&zB.nubes>75)tx+=" Mucha nube: poca visibilidad arriba.";
+ if(lab!=="NO"&&zB&&zB.lluvia>5&&iso>2300)tx+=` Ojo: lluvia hasta ${f0(iso)} m.`;
+ if(D0)ti=ti.replace("Buen día","Mañana, buen día").replace("Día de","Mañana: día de").replace("Mejor otro día","Mañana, mejor no subir");
+ const L=document.getElementById('vLight');L.style.background=col;L.textContent=lab;
+ document.getElementById('vTitle').textContent=ti;
+ document.getElementById('vText').textContent=tx+(D0?" Previsión para mañana, de 9:00 a 16:00 (AEMET + MET Norway).":" Hoy de 9:00 a 16:00 (AEMET + MET Norway).");
+ document.getElementById('zones').innerHTML=J.zonas.map((z,i)=>{const d=zdia(z,F)||{};const la=lugarAemet(F,z.nombre);
+  return `<div class="card zone"><div class="alt">${z.alt.toLocaleString('es-ES')} m</div><h3>${z.nombre}</h3>
+ <div class="kv"><span>Temperatura</span><span class="num">${f0(la!=null?avg([d.temp,la]):d.temp)} °C</span></div>
+ <div class="kv"><span>Viento</span><span class="num">${i===2&&vc!=null?f0(vc):f0(d.viento)} km/h</span></div>
+ <div class="kv"><span>Nieve nueva</span><span class="num">${f0(d.nieve)} cm</span></div>
+ <div class="kv"><span>Nubosidad</span><span class="num">${f0(d.nubes)} %</span></div></div>`}).join('');
+ renderCmp();renderAemet();renderDgt()}
+function renderCmp(){
+ const days=["Hoy","Mañana","Pasado"];
+ document.getElementById('tabs').innerHTML=days.map((d,i)=>`<button class="${i===DAY?'on':''}" data-d="${i}">${d}</button>`).join('');
+ document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>{DAY=+b.dataset.d;renderCmp()});
+ const F=fechaDia(DAY),a=adia(F),zP=zdia(J.zonas[0],F)||{},zB=zdia(J.zonas[1],F)||{};
+ const rA=["AEMET · predicción de montaña",lugarAemet(F,"Pradollano"),lugarAemet(F,"Borreguiles"),num(a&&a.v3000),null,num(a&&a.isocero)];
+ const rM=["MET Norway · modelo ECMWF",zP.temp,zB.temp,null,zB.nieve,isoMet(F)];
+ const mr=["Media SULAYR",...[1,2,3,4,5].map(k=>avg([rA[k],rM[k]]))];
+ document.getElementById('cmp').innerHTML=`<tr><th>Fuente</th><th>Pradollano °C</th><th>Borreguiles °C</th><th>Viento 3.000 m</th><th>Nieve 2.700 m</th><th>Isocero m*</th></tr>`+[rA,rM].map(r=>`<tr><td>${r[0]}</td>${r.slice(1).map(x=>`<td class="num">${f0(x)}</td>`).join('')}</tr>`).join('')+`<tr class="media"><td>${mr[0]}</td>${mr.slice(1).map(x=>`<td class="num">${f0(x)}</td>`).join('')}</tr>`;
+ const dif=[Math.abs((rA[1]??zP.temp)-(zP.temp??0))*8,Math.abs((rA[5]??rM[5])-(rM[5]??0))/15].filter(x=>!isNaN(x));
+ const ag=Math.max(5,Math.min(100,100-(dif.length?Math.max(...dif):0)));
+ document.getElementById('agreeBar').style.width=ag+'%';document.getElementById('agreeTxt').textContent=ag>75?'Alta':ag>50?'Media':'Baja'}
+function renderAemet(){const d=adia(fechaDia(D0));const C=document.getElementById('aemetCard');if(!d){C.style.display='none';return}
+ const L=(d.lugares||[]).map(l=>`<div>${l.nombre} (${l.altitud})<span>${l.minima}° / ${l.maxima}°</span></div>`).join('');
+ C.innerHTML=`<div class="ah"><h3>Lo que dice AEMET · ${D0?'mañana':'hoy'}</h3><span class="src">Fuente: AEMET</span></div>
+ <div class="tx"><div><b>Cielo</b>${d.nubosidad||'—'}</div><div><b>Precipitación</b>${d.pcp||'—'}</div><div><b>Viento</b>${d.viento||'—'}</div><div><b>Temperaturas</b>${d.temperatura||'—'}</div></div>
+ <div class="nums"><div>Isocero<span>${d.isocero||'—'}</span></div><div>Viento 3000 m<span>${d.v3000||'—'}</span></div><div>Viento 1500 m<span>${d.v1500||'—'}</span></div>${L}</div>`}
+const CAUSA={environmentalObstruction:"Obstáculo o firme",roadOrCarriagewayOrLaneManagement:"Regulación de carril",roadMaintenance:"Obras",poorEnvironment:"Meteorología adversa",accident:"Accidente",vehicleObstruction:"Vehículo detenido",winterDrivingManagement:"Cadenas / vialidad invernal",conditions:"Estado de la vía",obstruction:"Obstáculo"};
+const GEST={useOfSpecifiedLanesOrCarriagewaysAllowed:"paso alternativo",roadClosed:"carretera cortada",laneClosures:"carril cortado",other:"regulación",singleAlternateLineTraffic:"paso alternativo",carriagewayClosures:"calzada cortada"};
+function renderDgt(){const I=(J.dgt&&J.dgt.incidencias)||[];
+ const corte=I.find(i=>i.roadName==="A-395"&&/Closed|Closures/.test(i.roadOrCarriagewayOrLaneManagementType||''));
+ const a395=I.filter(i=>i.roadName==="A-395");
+ document.getElementById('dgtStatus').innerHTML=corte?'<span style="color:var(--bad)">A-395: cortada o con cortes</span>':a395.length?'<span style="color:var(--warn)">A-395: con incidencias</span>':'<span style="color:var(--ok)">A-395 sin incidencias</span>';
+ document.getElementById('dgtList').innerHTML=I.length?I.map(i=>`<div class="kv"><span>${i.roadName||''} km ${i.kilometerPoint||'?'} · ${i.municipality||''}</span><span>${CAUSA[i.causeType]||i.causeType||''}${GEST[i.roadOrCarriagewayOrLaneManagementType]?' · '+GEST[i.roadOrCarriagewayOrLaneManagementType]:''}</span></div>`).join(''):'<p class="note">Sin incidencias en los accesos.</p>'}
+fetch('data/datos.json',{cache:'no-store'}).then(r=>r.json()).then(j=>{J=j;render();
+ document.getElementById('liveTxt').textContent='Datos de las '+new Date(j.actualizado).toLocaleTimeString('es-ES',{timeZone:TZ,hour:'2-digit',minute:'2-digit'})})
+ .catch(e=>{document.getElementById('vTitle').textContent='No se han podido cargar los datos';console.error(e)});
+
+// --- sol (algoritmo NOAA simplificado)
+function sunTimes(date,lat,lon,alt){const rad=Math.PI/180,J=date/86400000+2440587.5,n=Math.round(J-2451545.0009+lon/360),Js=2451545.0009-lon/360+n,M=(357.5291+.98560028*(Js-2451545))%360,C=1.9148*Math.sin(M*rad)+.02*Math.sin(2*M*rad)+.0003*Math.sin(3*M*rad),L=(M+102.9372+C+180)%360,Jt=Js+.0053*Math.sin(M*rad)-.0069*Math.sin(2*L*rad),dec=Math.asin(Math.sin(L*rad)*Math.sin(23.44*rad));
+ const t=h=>{const w=Math.acos((Math.sin(h*rad)-Math.sin(lat*rad)*Math.sin(dec))/(Math.cos(lat*rad)*Math.cos(dec)))/rad;return[new Date((Jt-w/360-2440587.5)*86400000),new Date((Jt+w/360-2440587.5)*86400000)]};
+ const dip=-0.833-2.076*Math.sqrt(alt)/60;return{rise:t(dip)[0],set:t(dip)[1],g1:t(6)[0],g2:t(6)[1],noon:new Date((Jt-2440587.5)*86400000)}}
+const st=sunTimes(Date.now(),37.0563,-3.3660,3396),hm=d=>d.toLocaleTimeString('es-ES',{hour:'2-digit',minute:'2-digit',timeZone:'Europe/Madrid'});
+document.getElementById('sRise').textContent=hm(st.rise);document.getElementById('sSet').textContent=hm(st.set);
+document.getElementById('sGm').textContent=hm(st.rise)+'–'+hm(st.g1);document.getElementById('sGe').textContent=hm(st.g2)+'–'+hm(st.set);
+(()=>{const s=+st.rise,e=+st.set,now=Date.now(),p=Math.max(0,Math.min(1,(now-s)/(e-s)));let d="M0 130 ";for(let i=0;i<=100;i++){d+=`L${i*10} ${130-Math.sin(i/100*Math.PI)*110} `}
+ const x=p*1000,y=130-Math.sin(p*Math.PI)*110;document.getElementById('arc').innerHTML=`<path d="${d}" fill="none" stroke="rgba(246,244,239,.25)" stroke-dasharray="4 6"/><line x1="0" y1="130" x2="1000" y2="130" stroke="rgba(246,244,239,.15)"/>${now>s&&now<e?`<circle cx="${x}" cy="${y}" r="9" fill="#C9B59A"/>`:''}`})();
+</script>
+</body>
+</html>
