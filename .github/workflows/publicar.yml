@@ -4,7 +4,7 @@ on:
   push:
     branches: [main]
   schedule:
-    - cron: "*/30 * * * *"
+    - cron: "7,37 * * * *"  # minutos raros: GitHub retrasa los crons en punto
   workflow_dispatch:
 
 permissions:
