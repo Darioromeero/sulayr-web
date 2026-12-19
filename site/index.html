@@ -13,7 +13,7 @@ html{scroll-behavior:smooth}
 body{background:var(--azul2);color:var(--nieve);font-family:Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:hidden}
 h1,h2,h3,.num{font-family:"Space Grotesk",sans-serif;letter-spacing:-.01em}
 a{color:var(--arena)}
-#bg3d{position:fixed;inset:0;z-index:0;background:linear-gradient(180deg,#0f1b2d 0%,#1B2A41 35%,#2c4666 62%,#22344f 100%)}#veil{position:fixed;inset:0;z-index:0;pointer-events:none;background:radial-gradient(120% 90% at 50% 40%,rgba(18,29,46,.35),rgba(14,22,36,.92));opacity:0}#hero{position:relative;z-index:1;height:100svh;min-height:560px;overflow:hidden;touch-action:pan-y}section,footer{position:relative;z-index:1}.wpk{position:fixed;left:24px;top:22px;z-index:5;font-size:11px;letter-spacing:.22em;text-transform:uppercase;color:var(--arena);opacity:0;transition:opacity .6s;pointer-events:none}.wpk b{display:block;color:var(--nieve);font-family:'Space Grotesk';letter-spacing:.3em;font-size:15px;margin-bottom:6px}
+#bg3d{position:fixed;inset:0;z-index:0;background:linear-gradient(180deg,#0f1b2d 0%,#1B2A41 35%,#2c4666 62%,#22344f 100%)}#copos{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}.nevando{display:none;margin-left:10px;color:var(--nieve)}#veil{position:fixed;inset:0;z-index:0;pointer-events:none;background:radial-gradient(120% 90% at 50% 40%,rgba(18,29,46,.35),rgba(14,22,36,.92));opacity:0}#hero{position:relative;z-index:1;height:100svh;min-height:560px;overflow:hidden;touch-action:pan-y}section,footer{position:relative;z-index:1}.wpk{position:fixed;left:24px;top:22px;z-index:5;font-size:11px;letter-spacing:.22em;text-transform:uppercase;color:var(--arena);opacity:0;transition:opacity .6s;pointer-events:none}.wpk b{display:block;color:var(--nieve);font-family:'Space Grotesk';letter-spacing:.3em;font-size:15px;margin-bottom:6px}
 #c3d{position:absolute;inset:0;width:100%;height:100%;display:block}#hero{cursor:grab}#hero.drag{cursor:grabbing}#hero .hero-txt,#hero .hero-txt *{cursor:auto}.hint3d{position:absolute;right:24px;bottom:56px;z-index:3;font-size:11px;letter-spacing:.14em;text-transform:uppercase;opacity:.55;pointer-events:none;transition:opacity .6s}@media(max-width:700px){.hint3d{display:none}}
 #hero:before{content:'';position:absolute;inset:0;z-index:2;pointer-events:none;background:linear-gradient(90deg,rgba(18,29,46,.85) 0%,rgba(18,29,46,.55) 35%,rgba(18,29,46,0) 60%),linear-gradient(0deg,rgba(18,29,46,.9) 0%,rgba(18,29,46,0) 30%)}
 .hero-ui{position:absolute;left:0;right:0;top:0;padding:22px 24px;display:flex;justify-content:space-between;align-items:center;z-index:3}
@@ -88,11 +88,11 @@ footer .brand{display:block;margin-bottom:10px;font-size:18px;opacity:1}
 <body>
 <div class="proto">BETA</div>
 <div class="wpk" id="wpk"><b>SULAYR</b><span id="wpkTxt"></span></div>
-<div id="bg3d"><canvas id="c3d"></canvas></div><div id="veil"></div>
+<div id="bg3d"><canvas id="c3d"></canvas><canvas id="copos"></canvas></div><div id="veil"></div>
 <header id="hero">
   <div class="hint3d" id="hint3d">Arrastra para girar · pellizca para acercar</div>
   <div id="labels"></div>
-  <div class="hero-ui"><div class="brand">SULAYR</div><div class="live"><span class="dot"></span><span id="liveTxt">En directo</span></div></div>
+  <div class="hero-ui"><div class="brand">SULAYR</div><div class="live"><span class="dot"></span><span id="liveTxt">En directo</span><span class="nevando" id="nevTxt">· Nevando</span></div></div>
   <div class="hero-txt">
     <div class="kicker">Sierra Nevada · Granada</div>
     <h1>El sur también tiene altura.</h1>
@@ -178,7 +178,7 @@ footer .brand{display:block;margin-bottom:10px;font-size:18px;opacity:1}
   Datos orientativos. En montaña, decide tú con tu experiencia y consulta las fuentes oficiales.
 </footer>
 
-<script type="importmap">{"imports":{"three":"https://unpkg.com/three@0.160.0/build/three.module.js"}}</script>
+<script type="importmap">{"imports":{"three":"./assets/three.module.js"}}</script>
 <script type="module">
 import * as THREE from 'three';
 
@@ -211,7 +211,7 @@ float t=smoothstep(700.,2400.,vH);vec3 c=mix(uLow,uMid,t)*(uAmb+uLit*.9*d);
 float nz=vn(vXZ*9.)*.6+vn(vXZ*23.)*.4;float isoL=uIso+n.z*220.+(nz-.5)*160.;float s=smoothstep(isoL-60.,isoL+120.,vH)*smoothstep(.30,.62,n.y);
 vec3 sl=mix(uShadowCol,uSunCol,smoothstep(.05,.75,d)*uLit);
 c=mix(c,sl,s);
-float gh=smoothstep(1900.,3300.,vH);c=mix(c,c*.35+uGlow*(.55+.45*d),uGlowK*s*gh);c+=uGlow*uGlowK*.06*(1.-s)*gh;
+float gh=smoothstep(1900.,3300.,vH);c=mix(c,c*.45+uGlow*(.18+.95*d),uGlowK*s*gh);c+=uGlow*uGlowK*.06*(1.-s)*gh;
 float cl=mod(vH,100.);float fw=fwidth(vH)*1.2;float line=1.-smoothstep(0.,fw,min(cl,100.-cl));c=mix(c,c+vec3(.05,.06,.08),line*.5*(1.-s));
 float iso=1.-smoothstep(0.,10.,abs(vH-isoL+30.));c=mix(c,vec3(.79,.71,.60),iso*.55*smoothstep(.3,.6,n.y));
 float f=smoothstep(fogNear,fogFar,vFog);c=mix(c,fogColor,f*mix(.8,.28,s));
@@ -263,18 +263,20 @@ WP.forEach(w=>{w.node=w.sel?document.querySelector(w.sel):null});
 function sunPos(ms,lat,lon){const r=Math.PI/180,d=ms/86400000-10957.5,M=r*(357.5291+.98560028*d),C=r*(1.9148*Math.sin(M)+.02*Math.sin(2*M)+.0003*Math.sin(3*M)),L=M+C+r*102.9372+Math.PI,e=r*23.4397,dec=Math.asin(Math.sin(e)*Math.sin(L)),ra=Math.atan2(Math.sin(L)*Math.cos(e),Math.cos(L)),H=r*(280.16+360.9856235*d)+r*lon-ra,p=r*lat;
  const alt=Math.asin(Math.sin(p)*Math.sin(dec)+Math.cos(p)*Math.cos(dec)*Math.cos(H)),A=Math.atan2(Math.sin(H),Math.cos(H)*Math.sin(p)-Math.tan(dec)*Math.cos(p));return{alt:alt/r,A}}
 const KF=[ // alt solar → luz. Entre -7° y 8°: hora azul, alpenglow rosado y hora dorada
- {a:-14,sun:[1,.6,.4],lit:.22,amb:.28,sc:[.55,.62,.80],sh:[.13,.18,.30],low:[.03,.05,.10],mid:[.07,.11,.19],fog:[.05,.08,.14],top:'#060b16',band:'#0c1628',hor:'#13213a',glow:[0,0,0],lights:1},
- {a:-7,sun:[1,.6,.8],lit:.38,amb:.32,sc:[.72,.66,.90],sh:[.24,.28,.50],low:[.06,.08,.16],mid:[.12,.15,.27],fog:[.20,.20,.34],top:'#0b1430',band:'#2e3566',hor:'#7d628e',glow:[.9,.45,.65],lights:.85},
- {a:-2,sun:[1,.6,.75],lit:.7,amb:.36,sc:[1,.62,.74],sh:[.44,.36,.62],low:[.09,.10,.18],mid:[.18,.18,.30],fog:[.46,.36,.50],top:'#17214a',band:'#6c5590',hor:'#f2a0b0',glow:[1,.48,.64],lights:.55},
- {a:2,sun:[1,.7,.6],lit:1,amb:.38,sc:[1,.66,.58],sh:[.46,.42,.66],low:[.10,.12,.19],mid:[.20,.21,.32],fog:[.52,.42,.48],top:'#20325a',band:'#a5799a',hor:'#ffb48e',glow:[1,.55,.45],lights:.25},
- {a:8,sun:[1,.9,.8],lit:1,amb:.42,sc:[1,.86,.72],sh:[.46,.50,.70],low:[.09,.13,.21],mid:[.19,.25,.36],fog:[.38,.42,.52],top:'#1f3a5c',band:'#5f7aa2',hor:'#e6c4a4',glow:[1,.7,.5],lights:0},
+ {a:-14,sun:[1,.6,.4],lit:.42,amb:.15,sc:[.58,.66,.86],sh:[.08,.11,.21],low:[.03,.05,.10],mid:[.07,.11,.19],fog:[.05,.08,.14],top:'#060b16',band:'#0c1628',hor:'#13213a',glow:[0,0,0],lights:1},
+ {a:-7,sun:[1,.6,.8],lit:.5,amb:.22,sc:[.72,.66,.90],sh:[.17,.19,.38],low:[.06,.08,.16],mid:[.12,.15,.27],fog:[.20,.20,.34],top:'#0b1430',band:'#2e3566',hor:'#7d628e',glow:[.9,.45,.65],lights:.85},
+ {a:-2,sun:[1,.6,.75],lit:.8,amb:.26,sc:[1,.62,.74],sh:[.30,.25,.46],low:[.09,.10,.18],mid:[.18,.18,.30],fog:[.46,.36,.50],top:'#17214a',band:'#6c5590',hor:'#f2a0b0',glow:[1,.48,.64],lights:.55},
+ {a:2,sun:[1,.7,.6],lit:1,amb:.26,sc:[1,.66,.58],sh:[.30,.29,.50],low:[.10,.12,.19],mid:[.20,.21,.32],fog:[.52,.42,.48],top:'#20325a',band:'#a5799a',hor:'#ffb48e',glow:[1,.55,.45],lights:.25},
+ {a:8,sun:[1,.9,.8],lit:1,amb:.33,sc:[1,.86,.72],sh:[.36,.40,.60],low:[.09,.13,.21],mid:[.19,.25,.36],fog:[.38,.42,.52],top:'#1f3a5c',band:'#5f7aa2',hor:'#e6c4a4',glow:[1,.7,.5],lights:0},
  {a:20,sun:[1,.98,.95],lit:1,amb:.45,sc:[1,.98,.95],sh:[.48,.56,.73],low:[.09,.14,.22],mid:[.19,.27,.38],fog:[.27,.37,.51],top:'#1f3a5c',band:'#3d5f86',hor:'#5d7fa3',glow:[0,0,0],lights:0}];
-const GLOWK=a=>a<-9||a>12?0:a<-2?(a+9)/7*.55:a<3?.55:Math.max(0,.55*(1-(a-3)/9));
+const GLOWK=a=>a<-9||a>12?0:a<-2?(a+9)/7*.45:a<3?.45:Math.max(0,.45*(1-(a-3)/9));
 const hx=h=>[parseInt(h.slice(1,3),16),parseInt(h.slice(3,5),16),parseInt(h.slice(5,7),16)],lc=(a,b,k)=>a.map((x,i)=>x+(b[i]-x)*k),rgb=a=>`rgb(${a.map(Math.round)})`;
 function sky(alt){let i=0;while(i<KF.length-2&&alt>KF[i+1].a)i++;const A=KF[i],B=KF[i+1],k=Math.max(0,Math.min(1,(alt-A.a)/(B.a-A.a)));const o={};for(const key of['sun','sc','sh','low','mid','fog','glow'])o[key]=lc(A[key],B[key],k);for(const key of['lit','amb','lights'])o[key]=A[key]+(B[key]-A[key])*k;o.top=lc(hx(A.top),hx(B.top),k);o.hor=lc(hx(A.hor),hx(B.hor),k);o.band=lc(hx(A.band),hx(B.band),k);return o}
 let TOVR=null;const hero=document.getElementById('hero'),bg3d=document.getElementById('bg3d'),veil=document.getElementById('veil');
 function applyLight(ms){const sp=sunPos(ms,37.0563,-3.366),o=sky(sp.alt);const ca=Math.cos(Math.max(sp.alt,4)*Math.PI/180);
- const dir=sp.alt>-4?new THREE.Vector3(-Math.sin(sp.A)*ca,Math.sin(Math.max(sp.alt,4)*Math.PI/180),Math.cos(sp.A)*ca):new THREE.Vector3(-.4,.7,.35);
+ let dir=sp.alt>-4?new THREE.Vector3(-Math.sin(sp.A)*ca,Math.sin(Math.max(sp.alt,4)*Math.PI/180),Math.cos(sp.A)*ca):new THREE.Vector3(-.72,.42,.52);
+ // con el sol bajo por detrás de la sierra (mañana), luz rasante del suroeste para que se lea el relieve
+ if(sp.alt>-4&&dir.x>0){const w=Math.max(0,Math.min(1,(16-sp.alt)/12))*.8;dir.normalize().lerp(new THREE.Vector3(-.75,.38,.55).normalize(),w)}
  const L=(u,v,k)=>u.lerp(v,k),kk=.06;
  L(uni.uSun.value,dir.normalize(),kk);uni.uSun.value.normalize();
  const C=(u,a)=>u.lerp(new THREE.Color(a[0]*o.sun[0],a[1]*o.sun[1],a[2]*o.sun[2]),kk);
@@ -283,7 +285,7 @@ function applyLight(ms){const sp=sunPos(ms,37.0563,-3.366),o=sky(sp.alt);const c
  uni.uGlow.value.lerp(new THREE.Color(...o.glow),kk);uni.uGlowK.value+=(GLOWK(sp.alt)-uni.uGlowK.value)*kk;
  const hz=innerWidth>900?36:46;bg3d.style.background=`linear-gradient(180deg,${rgb(o.top)} 0%,${rgb(o.band)} ${hz*.55}%,${rgb(o.hor)} ${hz}%,${rgb(o.fog.map(x=>x*255))} ${hz+22}%)`;return sp}
 const sunT=sunTimes(Date.now(),37.0563,-3.366,3396),today=new Date();
-const PRESETS={ahora:null,amanecer:+sunT.rise+6*60000,dia:new Date(today.getFullYear(),today.getMonth(),today.getDate(),13,30).getTime(),atardecer:+sunT.set+3*60000,noche:new Date(today.getFullYear(),today.getMonth(),today.getDate(),22,0).getTime()};
+const PRESETS={ahora:null,amanecer:+sunT.rise-4*60000,dia:new Date(today.getFullYear(),today.getMonth(),today.getDate(),13,30).getTime(),atardecer:+sunT.set+3*60000,noche:new Date(today.getFullYear(),today.getMonth(),today.getDate(),22,0).getTime()};
 const q=new URLSearchParams(location.search).get('luz');if(q&&q in PRESETS)TOVR=PRESETS[q];
 document.querySelectorAll('#luzbtn button').forEach(b=>{if((TOVR===null&&b.dataset.l==='ahora')||PRESETS[b.dataset.l]===TOVR)b.classList.add('on');b.onclick=()=>{TOVR=PRESETS[b.dataset.l];document.querySelectorAll('#luzbtn button').forEach(x=>x.classList.toggle('on',x===b))}});
 for(let i=0;i<120;i++)applyLight(TOVR??Date.now());
@@ -316,6 +318,22 @@ function frame(now){applyLight(TOVR??Date.now());const t=(now-t0)/1000;
  PEAKS.forEach(p=>{const v=p.v.clone().project(cam);p.el.style.left=(v.x+1)/2*r.width+'px';p.el.style.top=(1-v.y)/2*r.height+'px';p.el.style.opacity=(v.z<1&&ie>.9)?1:0});
  requestAnimationFrame(frame)}
 requestAnimationFrame(frame);
+
+// --- nieve cayendo (cuando nieva de verdad en Borreguiles, o con ?nieve=1)
+(()=>{const cv=document.getElementById('copos'),x=cv.getContext('2d');let W2,H2,F=[],INT=0,TGT=0,WX=.3,DIRTY=false;
+ const sz=()=>{const d=Math.min(devicePixelRatio,2);W2=cv.width=innerWidth*d;H2=cv.height=innerHeight*d};addEventListener('resize',sz);sz();
+ const mk=()=>{const z=Math.random();return{x:Math.random()*W2,y:Math.random()*H2,z,r:(.6+z*z*3.2)*(W2/1440),v:.35+z*1.3,ph:Math.random()*6.28}};
+ for(let i=0;i<420;i++)F.push(mk());
+ const SPR=[[.55,0],[.45,0],[.2,0]].map(([m])=>{const c=document.createElement('canvas');c.width=c.height=64;const g=c.getContext('2d'),r=g.createRadialGradient(32,32,0,32,32,32);r.addColorStop(0,'rgba(246,244,239,1)');r.addColorStop(m,'rgba(246,244,239,.55)');r.addColorStop(1,'rgba(246,244,239,0)');g.fillStyle=r;g.fillRect(0,0,64,64);return c});
+ window.setNieve=(mmh,vientoKmh,dir)=>{TGT=Math.min(1,mmh>0?.35+mmh/2:0);WX=Math.max(-1.5,Math.min(1.5,-Math.sin((dir||270)*Math.PI/180)*(vientoKmh||10)/25))};
+ if(new URLSearchParams(location.search).get('nieve'))window.setNieve(1.5,20,250);
+ let last=performance.now();
+ (function loop(now){const dt=Math.min(50,now-last)/16.7;last=now;INT+=(TGT-INT)*.01;if(DIRTY){x.clearRect(0,0,W2,H2);DIRTY=false}
+  if(INT>.01){DIRTY=true;const n=Math.floor(F.length*INT),sc=W2/1440;
+   for(let i=0;i<n;i++){const f=F[i];f.ph+=.02*dt;f.y+=f.v*dt*1.6*sc;f.x+=(WX*f.v*1.2+Math.sin(f.ph)*.35)*dt*sc;
+    if(f.y>H2+10){f.y=-10;f.x=Math.random()*W2}if(f.x>W2+10)f.x=-10;if(f.x<-10)f.x=W2+10;
+    const k=f.z>.85?2:f.z>.45?1:0,sp=SPR[k],R=f.r*(k===2?4.4:2.8);x.globalAlpha=(.3+f.z*.6)*Math.min(1,INT*1.4);x.drawImage(sp,f.x-R/2,f.y-R/2,R,R)}x.globalAlpha=1}
+  requestAnimationFrame(loop)})(last)})();
 // --- reveal
 const io=new IntersectionObserver(es=>es.forEach(x=>x.isIntersecting&&x.target.classList.add('in')),{threshold:.12});
 document.querySelectorAll('.reveal').forEach(s=>io.observe(s));
@@ -342,7 +360,7 @@ function render(){
  const F=fechaDia(D0),a=adia(F),zV=zdia(J.zonas[2],F),zB=zdia(J.zonas[1],F);
  const vc=num(a&&a.v3000),iso=isoMedia(F),sn=zB?zB.nieve:0,txtV=(a&&a.viento||'').toLowerCase();
  // hero: temperatura actual en el Veleta
- const ahora=(J.zonas[2].metno.horas||[]).reduce((b,h)=>Math.abs(new Date(h.t)-HOY)<Math.abs(new Date(b.t)-HOY)?h:b,J.zonas[2].metno.horas[0]);
+ const HV=(J.zonas[2].metno&&J.zonas[2].metno.horas)||[];const ahora=HV.length?HV.reduce((b,h)=>Math.abs(new Date(h.t)-HOY)<Math.abs(new Date(b.t)-HOY)?h:b,HV[0]):null;
  document.getElementById('hsT').textContent=f0(ahora&&ahora.temp)+' °C';
  document.getElementById('hsW').textContent=vc!=null?f0(vc)+' km/h':'—';
  document.getElementById('hsI').textContent=f0(iso)+' m';
@@ -366,7 +384,9 @@ function render(){
  <div class="kv"><span>Viento</span><span class="num">${i===2&&vc!=null?f0(vc):f0(d.viento)} km/h</span></div>
  <div class="kv"><span>Nieve nueva</span><span class="num">${f0(d.nieve)} cm</span></div>
  <div class="kv"><span>Nubosidad</span><span class="num">${f0(d.nubes)} %</span></div></div>`}).join('');
- renderCmp();renderAemet();renderDgt()}
+ {const HB=(J.zonas[1].metno&&J.zonas[1].metno.horas)||[];const hb=HB.find(h=>Math.abs(new Date(h.t)-HOY)<3600000);
+  const nev=hb&&hb.precip>0.1&&hb.temp!=null&&hb.temp<=0.5;if(window.setNieve&&!new URLSearchParams(location.search).get('nieve'))window.setNieve(nev?hb.precip:0,hb&&hb.viento,hb&&hb.dir);document.getElementById('nevTxt').style.display=nev?'inline':'none'}
+ for(const f of[renderCmp,renderAemet,renderDgt])try{f()}catch(e){console.error(f.name,e)}}
 function renderCmp(){
  const days=["Hoy","Mañana","Pasado"];
  document.getElementById('tabs').innerHTML=days.map((d,i)=>`<button class="${i===DAY?'on':''}" data-d="${i}">${d}</button>`).join('');
@@ -391,9 +411,10 @@ function renderDgt(){const I=(J.dgt&&J.dgt.incidencias)||[];
  const a395=I.filter(i=>i.roadName==="A-395");
  document.getElementById('dgtStatus').innerHTML=corte?'<span style="color:var(--bad)">A-395: cortada o con cortes</span>':a395.length?'<span style="color:var(--warn)">A-395: con incidencias</span>':'<span style="color:var(--ok)">A-395 sin incidencias</span>';
  document.getElementById('dgtList').innerHTML=I.length?I.map(i=>`<div class="kv"><span>${i.roadName||''} km ${i.kilometerPoint||'?'} · ${i.municipality||''}</span><span>${CAUSA[i.causeType]||i.causeType||''}${GEST[i.roadOrCarriagewayOrLaneManagementType]?' · '+GEST[i.roadOrCarriagewayOrLaneManagementType]:''}</span></div>`).join(''):'<p class="note">Sin incidencias en los accesos.</p>'}
-fetch('data/datos.json',{cache:'no-store'}).then(r=>r.json()).then(j=>{J=j;render();
+const cargar=(n=0)=>fetch('data/datos.json?v='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{J=j;try{render()}catch(e){console.error('render',e)}
  document.getElementById('liveTxt').textContent='Datos de las '+new Date(j.actualizado).toLocaleTimeString('es-ES',{timeZone:TZ,hour:'2-digit',minute:'2-digit'})})
- .catch(e=>{document.getElementById('vTitle').textContent='No se han podido cargar los datos';console.error(e)});
+ .catch(e=>{console.error(e);if(n<3)setTimeout(()=>cargar(n+1),1500*(n+1));else document.getElementById('vTitle').textContent='No se han podido cargar los datos'});
+cargar();setInterval(()=>cargar(3),10*60000);
 
 // --- sol (algoritmo NOAA simplificado)
 function sunTimes(date,lat,lon,alt){const rad=Math.PI/180,J=date/86400000+2440587.5,n=Math.round(J-2451545.0009+lon/360),Js=2451545.0009-lon/360+n,M=(357.5291+.98560028*(Js-2451545))%360,C=1.9148*Math.sin(M*rad)+.02*Math.sin(2*M*rad)+.0003*Math.sin(3*M*rad),L=(M+102.9372+C+180)%360,Jt=Js+.0053*Math.sin(M*rad)-.0069*Math.sin(2*L*rad),dec=Math.asin(Math.sin(L*rad)*Math.sin(23.44*rad));
