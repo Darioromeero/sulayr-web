@@ -40,7 +40,7 @@ section h2{font-size:clamp(30px,5vw,56px);line-height:1;margin-bottom:18px;font-
 .lead{opacity:.75;max-width:60ch;margin-bottom:36px;line-height:1.55}
 .grid{display:grid;gap:16px}
 .g3{grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}
-.card{background:rgba(18,29,46,.55);border:1px solid rgba(246,244,239,.1);border-radius:18px;padding:22px;backdrop-filter:blur(6px);transition:transform .4s,border-color .4s}
+.obs .oh{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:12px;gap:10px;flex-wrap:wrap}.obs .src{font-size:11px;letter-spacing:.14em;text-transform:uppercase;opacity:.6}.obs .ro{display:grid;grid-template-columns:1.6fr .8fr .8fr 1fr 120px;gap:10px;align-items:center;padding:9px 0;border-top:1px solid rgba(246,244,239,.08);font-size:14px}.obs .ro b{font-family:'Space Grotesk';font-size:18px;font-weight:500}.obs .ro small{opacity:.55;font-size:11px;display:block}@media(max-width:700px){.obs .ro{grid-template-columns:1.4fr .8fr 1fr}.obs .ro .sp,.obs .ro .vv{display:none}}.card{background:rgba(18,29,46,.55);border:1px solid rgba(246,244,239,.1);border-radius:18px;padding:22px;backdrop-filter:blur(6px);transition:transform .4s,border-color .4s}
 .card:hover{transform:translateY(-3px);border-color:rgba(201,181,154,.45)}
 .verdict{display:grid;grid-template-columns:auto 1fr;gap:26px;align-items:center;padding:30px}
 .light{width:96px;height:96px;flex-shrink:0;border-radius:50%;display:grid;place-items:center;font-family:"Space Grotesk";font-weight:700;font-size:15px;letter-spacing:.1em;color:var(--antra)}
@@ -114,6 +114,7 @@ footer .brand{display:block;margin-bottom:10px;font-size:18px;opacity:1}
   <p class="lead">Un veredicto en una frase, calculado con la predicción oficial de montaña de AEMET y el modelo europeo vía MET Norway, para tres cotas. Se actualiza solo cada 30 minutos.</p>
   <div class="card verdict"><div class="light" id="vLight">…</div><div><h3 id="vTitle">Cargando datos…</h3><p id="vText"></p></div></div>
   <div class="grid g3 zones" id="zones"></div>
+  <div class="card obs" id="obsCard" style="margin-top:16px"></div>
   <div class="card aemet" id="aemetCard" style="margin-top:16px"></div>
   <p class="note">Aludes: Sierra Nevada no tiene boletín oficial de aludes de AEMET. Fuera de pista, consulta siempre el boletín voluntario de NivoSur y lleva ARVA, pala y sonda.</p>
 </section>
@@ -408,7 +409,7 @@ function render(){
  <div class="kv"><span>Nubosidad</span><span class="num">${f0(d.nubes)} %</span></div></div>`}).join('');
  {const HB=(J.zonas[1].metno&&J.zonas[1].metno.horas)||[];const hb=HB.find(h=>Math.abs(new Date(h.t)-HOY)<3600000);
   const nev=hb&&hb.precip>0.1&&hb.temp!=null&&hb.temp<=0.5;if(window.setNieve&&!new URLSearchParams(location.search).get('nieve'))window.setNieve(nev?hb.precip:0,hb&&hb.viento,hb&&hb.dir);document.getElementById('nevTxt').style.display=nev?'inline':'none'}
- for(const f of[renderCmp,renderAemet,renderDgt])try{f()}catch(e){console.error(f.name,e)}}
+ for(const f of[renderObs,renderCmp,renderAemet,renderDgt])try{f()}catch(e){console.error(f.name,e)}}
 function renderCmp(){
  const days=["Hoy","Mañana","Pasado"];
  document.getElementById('tabs').innerHTML=days.map((d,i)=>`<button class="${i===DAY?'on':''}" data-d="${i}">${d}</button>`).join('');
@@ -421,6 +422,11 @@ function renderCmp(){
  const dif=[Math.abs((rA[1]??zP.temp)-(zP.temp??0))*8,Math.abs((rA[5]??rM[5])-(rM[5]??0))/15].filter(x=>!isNaN(x));
  const ag=Math.max(5,Math.min(100,100-(dif.length?Math.max(...dif):0)));
  document.getElementById('agreeBar').style.width=ag+'%';document.getElementById('agreeTxt').textContent=ag>75?'Alta':ag>50?'Media':'Baja'}
+function renderObs(){const O=J.observacion,C=document.getElementById('obsCard');if(!O||!O.estaciones||!O.estaciones.length){C.style.display='none';return}C.style.display='';
+ const t=new Date(O.estaciones[0].t.replace('+0000','Z'));const hh=t.toLocaleTimeString('es-ES',{timeZone:TZ,hour:'2-digit',minute:'2-digit'});
+ const PT=['N','NE','E','SE','S','SO','O','NO'],rumbo=d=>d==null?'':PT[Math.round(d/45)%8];
+ const spark=s=>{const v=s.map(x=>x[1]).filter(x=>x!=null);if(v.length<2)return'';const mn=Math.min(...v),mx=Math.max(...v),r=mx-mn||1;return `<svg width="120" height="28" viewBox="0 0 120 28"><polyline fill="none" stroke="#C9B59A" stroke-width="1.5" points="${v.map((y,i)=>`${(i/(v.length-1)*118+1).toFixed(1)},${(26-(y-mn)/r*24).toFixed(1)}`).join(' ')}"/></svg>`};
+ C.innerHTML=`<div class="oh"><h3>Observado ahora en la sierra</h3><span class="src">AEMET · estaciones · ${hh}</span></div>`+O.estaciones.map(e=>`<div class="ro"><div>${e.nombre}<small>${e.alt.toLocaleString('es-ES')} m</small></div><div><b>${f0(e.temp)}°</b></div><div class="vv">${e.viento!=null?`<b>${f0(e.viento)}</b> km/h <small>${rumbo(e.dir)}</small>`:'<small>viento sin dato</small>'}</div><div>${e.racha!=null?`racha <b>${f0(e.racha)}</b>`:''}</div><div class="sp">${spark(e.serie||[])}</div></div>`).join('')}
 function renderAemet(){const d=adia(fechaDia(D0));const C=document.getElementById('aemetCard');if(!d){C.style.display='none';return}
  const L=(d.lugares||[]).map(l=>`<div>${l.nombre} (${l.altitud})<span>${l.minima}° / ${l.maxima}°</span></div>`).join('');
  C.innerHTML=`<div class="ah"><h3>Lo que dice AEMET · ${D0?'mañana':'hoy'}</h3><span class="src">Fuente: AEMET</span></div>

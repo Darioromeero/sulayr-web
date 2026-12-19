@@ -78,6 +78,36 @@ def metno(z):
     return {"fuente": "MET Norway (CC BY 4.0)", "horas": horas}
 
 
+ESTACIONES = [("5511", "Cumbre (Pradollano PN)"), ("5516D", "Radiotelescopio"),
+              ("6299I", "Laguna Seca"), ("5103E", "Camarate")]
+
+
+def observacion():
+    """Observación real horaria de AEMET en estaciones de altura de la sierra."""
+    base = "https://opendata.aemet.es/opendata/api/observacion/convencional/datos/estacion/{}"
+    out = []
+    for idema, nombre in ESTACIONES:
+        try:
+            meta = json.loads(get(base.format(idema), {"api_key": AEMET_KEY}))
+            serie = json.loads(get(meta["datos"]).decode("latin-1"))
+        except Exception as e:
+            print("obs", idema, e)
+            continue
+        if not serie:
+            continue
+        x = serie[-1]
+        kmh = lambda v: round(v * 3.6) if isinstance(v, (int, float)) else None
+        congelado = not x.get("vv") and not x.get("vmax")  # anemómetro helado o sin dato
+        out.append({"id": idema, "nombre": nombre, "alt": round(x.get("alt") or 0),
+                    "t": x.get("fint"), "temp": x.get("ta"), "viento": None if congelado else kmh(x.get("vv")),
+                    "racha": None if congelado else kmh(x.get("vmax")), "dir": x.get("dv"), "hr": x.get("hr"),
+                    "nieve": x.get("nieve"),
+                    "serie": [[h.get("fint"), h.get("ta")] for h in serie[-24:]]})
+    if not out:
+        raise RuntimeError("sin datos de observación")
+    return {"fuente": "© AEMET · observación", "estaciones": sorted(out, key=lambda e: -e["alt"])}
+
+
 def dgt():
     raw = get("https://nap.dgt.es/datex2/v3/dgt/SituationPublication/datex2_v37.xml", timeout=90)
     root = ET.fromstring(raw)
@@ -164,7 +194,7 @@ def main():
             previo = json.loads(get(os.environ["DATOS_PREVIOS"]))
         except Exception:
             previo = {}
-    for nombre, fn in (("aemet", aemet), ("dgt", dgt)):
+    for nombre, fn in (("aemet", aemet), ("observacion", observacion), ("dgt", dgt)):
         try:
             datos[nombre] = fn()
         except Exception as e:  # una fuente caída no tumba la web
