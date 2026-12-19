@@ -253,7 +253,7 @@ const labels=document.getElementById('labels');
 PEAKS.forEach(p=>{const[x,z]=toXZ(p.lat,p.lon);p.v=new THREE.Vector3(x,hAt(p.lat,p.lon)*VS+.03,z);p.el=document.createElement('div');p.el.className='label3d';p.el.innerHTML=p.city?`<b>${p.n}</b>`:`<b>${p.n}</b>${p.a.toLocaleString('es-ES')} m`;labels.appendChild(p.el)});
 const [vx,vz]=toXZ(37.065,-3.36),target=new THREE.Vector3(vx,2300*VS,vz);
 const [cx0,cz0]=toXZ(37.205,-3.685),camH=1150*VS;
-function resize(){const r=canvas.getBoundingClientRect();renderer.setSize(r.width,r.height,false);cam.aspect=r.width/r.height;cam.fov=r.width<700?26:17;cam.userData.fov0=cam.fov;const por=r.height>r.width*1.1;if(por)cam.fov=30;cam.userData.fov0=cam.fov;if(r.width>900)cam.setViewOffset(r.width,r.height,-r.width*.14,-r.height*.02,r.width,r.height);else if(por)cam.setViewOffset(r.width,r.height,r.width*.08,r.height*.14,r.width,r.height);else cam.setViewOffset(r.width,r.height,0,r.height*.1,r.width,r.height);cam.updateProjectionMatrix()}
+function resize(){const r=canvas.getBoundingClientRect();renderer.setSize(r.width,r.height,false);cam.aspect=r.width/r.height;cam.fov=r.width<700?26:17;cam.userData.fov0=cam.fov;const por=r.height>r.width*1.1;if(por)cam.fov=30;cam.userData.fov0=cam.fov;if(r.width>900)cam.setViewOffset(r.width,r.height,-r.width*.14,-r.height*.02,r.width,r.height);else if(por)cam.setViewOffset(r.width,r.height,r.width*.08,r.height*.05,r.width,r.height);else cam.setViewOffset(r.width,r.height,0,r.height*.1,r.width,r.height);cam.updateProjectionMatrix()}
 addEventListener('resize',resize);resize();
 let mx=0,my=0;window.NIEVE=null;addEventListener('pointermove',e=>{mx=e.clientX/innerWidth-.5;my=e.clientY/innerHeight-.5});
 // --- control 3D: arrastrar para girar alrededor del Veleta, pellizcar / ctrl+rueda para acercar
@@ -338,7 +338,7 @@ function frame(now){applyLight(TOVR??Date.now());const t=(now-t0)/1000;
  if(window.NIEVE)uni.uIso.value+=(window.NIEVE-40-uni.uIso.value)*.05;
  renderer.render(scene,cam);
  const r=canvas.getBoundingClientRect();
- PEAKS.forEach(p=>{const v=p.v.clone().project(cam);p.el.style.left=(v.x+1)/2*r.width+'px';p.el.style.top=(1-v.y)/2*r.height+'px';p.el.style.opacity=(v.z<1&&ie>.9)?1:0});
+ PEAKS.forEach(p=>{const v=p.v.clone().project(cam);p.el.style.left=(v.x+1)/2*r.width+'px';p.el.style.top=(1-v.y)/2*r.height+'px';p.el.style.opacity=(v.z<1&&ie>.9&&!(p.city&&innerWidth<700))?1:0});
  requestAnimationFrame(frame)}
 requestAnimationFrame(frame);
 
