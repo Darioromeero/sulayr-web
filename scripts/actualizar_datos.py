@@ -18,7 +18,7 @@ from zoneinfo import ZoneInfo
 
 MADRID = ZoneInfo("Europe/Madrid")
 UA = "sulayr-web/1.0 (+https://github.com/Darioromeero/sulayr-web)"
-AEMET_KEY = os.environ.get("AEMET_API_KEY", "dummy")
+AEMET_KEY = os.environ.get("AEMET_API_KEY", "dummy").strip() or "dummy"
 ZONAS = [
     {"id": "pradollano", "nombre": "Pradollano", "alt": 2100, "lat": 37.0956, "lon": -3.3966},
     {"id": "borreguiles", "nombre": "Borreguiles", "alt": 2700, "lat": 37.0790, "lon": -3.3820},
@@ -149,7 +149,8 @@ def main():
         try:
             datos[nombre] = fn()
         except Exception as e:  # una fuente caída no tumba la web
-            datos["errores"].append(f"{nombre}: {e}")
+            msg = str(e).replace(AEMET_KEY, "***") if AEMET_KEY != "dummy" else str(e)
+            datos["errores"].append(f"{nombre}: {msg[:200]}")
             if previo.get(nombre):
                 datos[nombre] = previo[nombre]
                 datos[nombre]["copia_anterior"] = True
