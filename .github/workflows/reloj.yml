@@ -1,0 +1,36 @@
+name: Reloj (lanza la actualización cada 30 min)
+
+# El cron de GitHub no se está disparando en este repo, así que este flujo hace de
+# reloj: lanza «Actualizar datos y publicar» cada 30 minutos durante ~5 h y, antes
+# de terminar, se vuelve a lanzar a sí mismo. Para pararlo: desactívalo en Actions.
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "23 */6 * * *"
+
+permissions:
+  actions: write
+  contents: read
+
+concurrency:
+  group: reloj
+  cancel-in-progress: true
+
+jobs:
+  reloj:
+    runs-on: ubuntu-latest
+    timeout-minutes: 340
+    env:
+      GH_TOKEN: ${{ github.token }}
+      REPO: ${{ github.repository }}
+    steps:
+      - name: Lanzar la actualización cada 30 minutos
+        run: |
+          for i in $(seq 1 10); do
+            gh workflow run publicar.yml -R "$REPO" --ref main || echo "fallo al lanzar"
+            sleep 1800
+          done
+      - name: Volver a empezar
+        if: always()
+        run: gh workflow run reloj.yml -R "$REPO" --ref main
