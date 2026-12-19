@@ -101,7 +101,7 @@ footer .brand{display:block;margin-bottom:10px;font-size:18px;opacity:1}
       <div>Veleta<b id="hsT">—</b></div>
       <div>Viento cumbre<b id="hsW">—</b></div>
       <div>Nieve desde<b id="hsN">—</b></div>
-      <div>Isocero<b id="hsI">—</b></div>
+      <div><span id="hsIl">Isocero</span><b id="hsI">—</b></div>
     </div>
   </div>
   <div class="luz" id="luzbtn"><span>Luz</span><button data-l="ahora">Ahora</button><button data-l="amanecer">Amanecer</button><button data-l="dia">Día</button><button data-l="atardecer">Atardecer</button><button data-l="noche">Noche</button><span style="margin-left:10px">Mapa</span><button id="btnPistas" class="on">Pistas</button></div>
@@ -386,7 +386,7 @@ function render(){
  const HV=(J.zonas[2].metno&&J.zonas[2].metno.horas)||[];const ahora=HV.length?HV.reduce((b,h)=>Math.abs(new Date(h.t)-HOY)<Math.abs(new Date(b.t)-HOY)?h:b,HV[0]):null;
  document.getElementById('hsT').textContent=f0(ahora&&ahora.temp)+' °C';
  document.getElementById('hsW').textContent=vc!=null?f0(vc)+' km/h':'—';
- document.getElementById('hsI').textContent=f0(iso)+' m';
+ document.getElementById('hsI').textContent=f0(iso)+' m';document.getElementById('hsIl').textContent=D0?'Isocero mañana':'Isocero';
  const cn=(()=>{const m=String(a&&a.pcp||'').match(/cota de nieve([^.]*)/i);return m?(m[1].match(/\d{4}/g)||[]).map(Number):[]})();
  document.getElementById('accIso').textContent=cn.length?(cn.length>1&&/bajando|descend/i.test(a.pcp)?`${f0(cn[0])} m bajando a ${f0(Math.min(...cn))} m`:`${f0(Math.min(...cn))} m`):f0(iso)+' m (isocero)';
  const suelo=J.nieve_suelo&&J.nieve_suelo.cota||(iso?iso-400:null);
