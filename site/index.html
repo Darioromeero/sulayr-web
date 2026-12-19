@@ -14,7 +14,7 @@ body{background:var(--azul2);color:var(--nieve);font-family:Inter,system-ui,sans
 h1,h2,h3,.num{font-family:"Space Grotesk",sans-serif;letter-spacing:-.01em}
 a{color:var(--arena)}
 #bg3d{position:fixed;inset:0;z-index:0;background:linear-gradient(180deg,#0f1b2d 0%,#1B2A41 35%,#2c4666 62%,#22344f 100%)}#copos{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}.nevando{display:none;margin-left:10px;color:var(--nieve)}#veil{position:fixed;inset:0;z-index:0;pointer-events:none;background:radial-gradient(120% 90% at 50% 40%,rgba(18,29,46,.35),rgba(14,22,36,.92));opacity:0}#hero{position:relative;z-index:1;height:100svh;min-height:560px;overflow:hidden;touch-action:pan-y}section,footer{position:relative;z-index:1}.wpk{position:fixed;left:24px;top:22px;z-index:5;font-size:11px;letter-spacing:.22em;text-transform:uppercase;color:var(--arena);opacity:0;transition:opacity .6s;pointer-events:none}.wpk b{display:block;color:var(--nieve);font-family:'Space Grotesk';letter-spacing:.3em;font-size:15px;margin-bottom:6px}
-#c3d{position:absolute;inset:0;width:100%;height:100%;display:block}#hero{cursor:grab}#hero.drag{cursor:grabbing}#hero .hero-txt,#hero .hero-txt *{cursor:auto}.hint3d{position:absolute;right:24px;bottom:56px;z-index:3;font-size:11px;letter-spacing:.14em;text-transform:uppercase;opacity:.55;pointer-events:none;transition:opacity .6s}@media(max-width:700px){.hint3d{display:none}}
+#c3d{position:absolute;inset:0;width:100%;height:100%;display:block}#hero{cursor:grab}#hero.drag{cursor:grabbing}#hero .hero-txt,#hero .hero-txt *{cursor:auto}.hint3d{position:absolute;right:24px;bottom:56px;z-index:3;font-size:11px;letter-spacing:.14em;text-transform:uppercase;opacity:.55;pointer-events:none;transition:opacity .6s}@media(max-width:700px){.hint3d{display:none}.wpk{top:auto;bottom:18px;left:16px;right:90px;font-size:10px}.wpk b{display:none}.luz{top:58px;right:12px;left:12px;justify-content:flex-start}.live{font-size:10px;letter-spacing:.08em}}
 #hero:before{content:'';position:absolute;inset:0;z-index:2;pointer-events:none;background:linear-gradient(90deg,rgba(18,29,46,.85) 0%,rgba(18,29,46,.55) 35%,rgba(18,29,46,0) 60%),linear-gradient(0deg,rgba(18,29,46,.9) 0%,rgba(18,29,46,0) 30%)}
 .hero-ui{position:absolute;left:0;right:0;top:0;padding:22px 24px;display:flex;justify-content:space-between;align-items:center;z-index:3}
 .brand{font-family:"Space Grotesk";font-weight:700;letter-spacing:.32em;font-size:15px}
@@ -179,14 +179,14 @@ footer .brand{display:block;margin-bottom:10px;font-size:18px;opacity:1}
   Datos orientativos. En montaña, decide tú con tu experiencia y consulta las fuentes oficiales.
 </footer>
 
-<script type="importmap">{"imports":{"three":"./assets/three.module.js"}}</script>
+<script type="importmap">{"imports":{"three":"./assets/three.module.min.js"}}</script>
 <script type="module">
 import * as THREE from 'three';
 
 const B={w:-3.70,e:-3.10,n:37.24,s:36.95};
 const PEAKS=[{n:"Veleta",a:3396,lat:37.0563,lon:-3.3660},{n:"Mulhacén",a:3479,lat:37.0533,lon:-3.3110},{n:"Pradollano",a:2100,lat:37.0956,lon:-3.3966},{n:"Granada",a:738,lat:37.1773,lon:-3.5986,city:1}];
-const loadImg=src=>new Promise(r=>{const i=new Image();i.onload=()=>r(i);i.src=src});
-const [himg,gimg,cimg]=await Promise.all([loadImg('assets/relieve.png'),loadImg('assets/normales_global.webp'),loadImg('assets/normales_cumbres.webp')]);
+const MV=Math.min(innerWidth,innerHeight)<700?'_movil':'';const loadImg=src=>new Promise(r=>{const i=new Image();i.onload=()=>r(i);i.src=src});
+const [himg,gimg,cimg]=await Promise.all([loadImg("assets/relieve.webp"),loadImg('assets/normales_global'+MV+'.webp'),loadImg('assets/normales_cumbres'+MV+'.webp')]);
 const W=himg.width,H=himg.height,cv=document.createElement('canvas');cv.width=W;cv.height=H;const cx=cv.getContext('2d');cx.drawImage(himg,0,0);
 const px=cx.getImageData(0,0,W,H).data,hts=new Float32Array(W*H);for(let i=0;i<W*H;i++)hts[i]=px[4*i]*256+px[4*i+1];
 const canvas=document.getElementById('c3d');
@@ -253,7 +253,7 @@ const labels=document.getElementById('labels');
 PEAKS.forEach(p=>{const[x,z]=toXZ(p.lat,p.lon);p.v=new THREE.Vector3(x,hAt(p.lat,p.lon)*VS+.03,z);p.el=document.createElement('div');p.el.className='label3d';p.el.innerHTML=p.city?`<b>${p.n}</b>`:`<b>${p.n}</b>${p.a.toLocaleString('es-ES')} m`;labels.appendChild(p.el)});
 const [vx,vz]=toXZ(37.065,-3.36),target=new THREE.Vector3(vx,2300*VS,vz);
 const [cx0,cz0]=toXZ(37.205,-3.685),camH=1150*VS;
-function resize(){const r=canvas.getBoundingClientRect();renderer.setSize(r.width,r.height,false);cam.aspect=r.width/r.height;cam.fov=r.width<700?26:17;cam.userData.fov0=cam.fov;if(r.width>900)cam.setViewOffset(r.width,r.height,-r.width*.14,-r.height*.02,r.width,r.height);else cam.setViewOffset(r.width,r.height,0,r.height*.1,r.width,r.height);cam.updateProjectionMatrix()}
+function resize(){const r=canvas.getBoundingClientRect();renderer.setSize(r.width,r.height,false);cam.aspect=r.width/r.height;cam.fov=r.width<700?26:17;cam.userData.fov0=cam.fov;const por=r.height>r.width*1.1;if(por)cam.fov=30;cam.userData.fov0=cam.fov;if(r.width>900)cam.setViewOffset(r.width,r.height,-r.width*.14,-r.height*.02,r.width,r.height);else if(por)cam.setViewOffset(r.width,r.height,r.width*.08,r.height*.14,r.width,r.height);else cam.setViewOffset(r.width,r.height,0,r.height*.1,r.width,r.height);cam.updateProjectionMatrix()}
 addEventListener('resize',resize);resize();
 let mx=0,my=0;window.NIEVE=null;addEventListener('pointermove',e=>{mx=e.clientX/innerWidth-.5;my=e.clientY/innerHeight-.5});
 // --- control 3D: arrastrar para girar alrededor del Veleta, pellizcar / ctrl+rueda para acercar
