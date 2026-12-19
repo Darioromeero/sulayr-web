@@ -98,6 +98,9 @@ def observacion():
         x = serie[-1]
         kmh = lambda v: round(v * 3.6) if isinstance(v, (int, float)) else None
         congelado = not x.get("vv") and not x.get("vmax")  # anemómetro helado o sin dato
+        # todo a cero a la vez (temp, viento, racha, nieve) = sensor sin dato, no 0 °C real
+        if congelado and x.get("ta") == 0 and not x.get("nieve"):
+            x = dict(x, ta=None)
         out.append({"id": idema, "nombre": nombre, "alt": round(x.get("alt") or 0),
                     "t": x.get("fint"), "temp": x.get("ta"), "viento": None if congelado else kmh(x.get("vv")),
                     "racha": None if congelado else kmh(x.get("vmax")), "dir": x.get("dv"), "hr": x.get("hr"),
