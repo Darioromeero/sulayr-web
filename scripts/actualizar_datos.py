@@ -111,28 +111,47 @@ def cota_nieve(texto):
 def nieve_suelo(datos, previo):
     """Estimación de hasta dónde hay nieve en el suelo (cota inferior del manto).
 
-    Mientras no tengamos el parte de Cetursa: baja con la cota de nieve que da
-    AEMET cuando nieva y sube despacio (unos 150 m/día) si el isocero está muy por
-    encima. Se guarda de una ejecución a otra a través de la versión publicada."""
-    hoy = dt.datetime.now(ZoneInfo("Europe/Madrid")).date().isoformat()
-    prev = (previo.get("nieve_suelo") or {}).get("cota")
-    obs, iso = [], None
+    Mientras no tengamos el parte de Cetursa:
+    - Solo BAJA cuando está nevando de verdad (MET Norway: precipitación con
+      T <= 0,5 °C en alguna de las tres cotas en las últimas 3 h). Baja hasta la
+      cota de nieve que da AEMET para hoy o, si no la da, hasta esa cota.
+    - SUBE despacio si el isocero está muy por encima (~150 m/día) y algo más
+      rápido si llueve por encima de la cota guardada.
+    - La cota PREVISTA por AEMET nunca se aplica por adelantado.
+    Se guarda entre ejecuciones a través de la versión publicada (v2)."""
+    ahora = dt.datetime.now(dt.timezone.utc)
+    hoy = ahora.astimezone(ZoneInfo("Europe/Madrid")).date().isoformat()
+    pv = previo.get("nieve_suelo") or {}
+    prev = pv.get("cota") if pv.get("v") == 2 else None
+    pasado, cota_hoy, iso = [], [], None
     for d in (datos.get("aemet") or {}).get("dias", []):
         c = cota_nieve(d.get("pcp"))
         if d.get("fecha", "9") < hoy and c:
-            obs.append(min(c))
+            pasado.append(min(c))
         elif d.get("fecha") == hoy:
-            if c:
-                obs.append(c[0])
+            cota_hoy = c
             m = re.search(r"(\d{3,4})", d.get("isocero") or "")
             iso = int(m.group(1)) if m else None
-    cota = prev or (min(obs) if obs else (iso - 400 if iso else 2400))
-    if obs:
-        cota = min(cota, min(obs))
+    nevando, lloviendo = [], []
+    for z in datos.get("zonas", []):
+        for h in (z.get("metno") or {}).get("horas", []):
+            t = dt.datetime.fromisoformat(h["t"].replace("Z", "+00:00"))
+            if not (ahora - dt.timedelta(hours=3) <= t <= ahora + dt.timedelta(minutes=30)):
+                continue
+            if (h.get("precip") or 0) > 0.1 and h.get("temp") is not None:
+                (nevando if h["temp"] <= 0.5 else lloviendo).append(z["alt"])
+    semilla = max(min(pasado) if pasado else 0, iso - 500 if iso else 2300)
+    cota = prev or semilla
+    if nevando:
+        nivel = min(cota_hoy) if cota_hoy else min(nevando)
+        cota = min(cota, max(nivel, min(nevando) - 300))
+    elif lloviendo and max(lloviendo) > cota:
+        cota += 10
     elif iso and iso - 300 > cota:
         cota += 3
     cota = max(1200, min(3300, cota))
-    return {"cota": cota, "fuente": "estimación SULAYR con AEMET", "hoy": hoy}
+    return {"cota": cota, "v": 2, "nevando": bool(nevando),
+            "fuente": "estimación SULAYR (AEMET + MET Norway)", "hoy": hoy}
 
 
 def main():
