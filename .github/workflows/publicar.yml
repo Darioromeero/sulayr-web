@@ -29,7 +29,7 @@ jobs:
           python-version: "3.12"
       - name: Descargar datos (AEMET, MET Norway, DGT)
         env:
-          AEMET_API_KEY: ${{ secrets.AEMET_API_KEY }}
+          AEMET_API_KEY: ${{ secrets.AEMET_API_KEY || secrets.AEMET_APY_KEY }}
           DATOS_PREVIOS: https://darioromeero.github.io/sulayr-web/data/datos.json
         run: |
           if [ -z "$AEMET_API_KEY" ]; then echo "::warning::Falta el secreto AEMET_API_KEY"; fi
