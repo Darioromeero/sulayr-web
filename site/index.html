@@ -13,8 +13,8 @@ html{scroll-behavior:smooth}
 body{background:var(--azul2);color:var(--nieve);font-family:Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:hidden}
 h1,h2,h3,.num{font-family:"Space Grotesk",sans-serif;letter-spacing:-.01em}
 a{color:var(--arena)}
-#hero{position:relative;height:100svh;min-height:560px;overflow:hidden;background:linear-gradient(180deg,#0f1b2d 0%,#1B2A41 35%,#2c4666 62%,#22344f 100%)}
-#c3d{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:pan-y}#hero{cursor:grab}#hero.drag{cursor:grabbing}#hero .hero-txt,#hero .hero-txt *{cursor:auto}.hint3d{position:absolute;right:24px;bottom:56px;z-index:3;font-size:11px;letter-spacing:.14em;text-transform:uppercase;opacity:.55;pointer-events:none;transition:opacity .6s}@media(max-width:700px){.hint3d{display:none}}
+#bg3d{position:fixed;inset:0;z-index:0;background:linear-gradient(180deg,#0f1b2d 0%,#1B2A41 35%,#2c4666 62%,#22344f 100%)}#veil{position:fixed;inset:0;z-index:0;pointer-events:none;background:radial-gradient(120% 90% at 50% 40%,rgba(18,29,46,.35),rgba(14,22,36,.92));opacity:0}#hero{position:relative;z-index:1;height:100svh;min-height:560px;overflow:hidden;touch-action:pan-y}section,footer{position:relative;z-index:1}.wpk{position:fixed;left:24px;top:22px;z-index:5;font-size:11px;letter-spacing:.22em;text-transform:uppercase;color:var(--arena);opacity:0;transition:opacity .6s;pointer-events:none}.wpk b{display:block;color:var(--nieve);font-family:'Space Grotesk';letter-spacing:.3em;font-size:15px;margin-bottom:6px}
+#c3d{position:absolute;inset:0;width:100%;height:100%;display:block}#hero{cursor:grab}#hero.drag{cursor:grabbing}#hero .hero-txt,#hero .hero-txt *{cursor:auto}.hint3d{position:absolute;right:24px;bottom:56px;z-index:3;font-size:11px;letter-spacing:.14em;text-transform:uppercase;opacity:.55;pointer-events:none;transition:opacity .6s}@media(max-width:700px){.hint3d{display:none}}
 #hero:before{content:'';position:absolute;inset:0;z-index:2;pointer-events:none;background:linear-gradient(90deg,rgba(18,29,46,.85) 0%,rgba(18,29,46,.55) 35%,rgba(18,29,46,0) 60%),linear-gradient(0deg,rgba(18,29,46,.9) 0%,rgba(18,29,46,0) 30%)}
 .hero-ui{position:absolute;left:0;right:0;top:0;padding:22px 24px;display:flex;justify-content:space-between;align-items:center;z-index:3}
 .brand{font-family:"Space Grotesk";font-weight:700;letter-spacing:.32em;font-size:15px}
@@ -40,7 +40,7 @@ section h2{font-size:clamp(30px,5vw,56px);line-height:1;margin-bottom:18px;font-
 .lead{opacity:.75;max-width:60ch;margin-bottom:36px;line-height:1.55}
 .grid{display:grid;gap:16px}
 .g3{grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}
-.card{background:rgba(246,244,239,.04);border:1px solid rgba(246,244,239,.1);border-radius:18px;padding:22px;backdrop-filter:blur(6px);transition:transform .4s,border-color .4s}
+.card{background:rgba(18,29,46,.55);border:1px solid rgba(246,244,239,.1);border-radius:18px;padding:22px;backdrop-filter:blur(6px);transition:transform .4s,border-color .4s}
 .card:hover{transform:translateY(-3px);border-color:rgba(201,181,154,.45)}
 .verdict{display:grid;grid-template-columns:auto 1fr;gap:26px;align-items:center;padding:30px}
 .light{width:96px;height:96px;flex-shrink:0;border-radius:50%;display:grid;place-items:center;font-family:"Space Grotesk";font-weight:700;font-size:15px;letter-spacing:.1em;color:var(--antra)}
@@ -87,8 +87,10 @@ footer .brand{display:block;margin-bottom:10px;font-size:18px;opacity:1}
 </head>
 <body>
 <div class="proto">BETA</div>
+<div class="wpk" id="wpk"><b>SULAYR</b><span id="wpkTxt"></span></div>
+<div id="bg3d"><canvas id="c3d"></canvas></div><div id="veil"></div>
 <header id="hero">
-  <canvas id="c3d"></canvas><div class="hint3d" id="hint3d">Arrastra para girar · pellizca para acercar</div>
+  <div class="hint3d" id="hint3d">Arrastra para girar · pellizca para acercar</div>
   <div id="labels"></div>
   <div class="hero-ui"><div class="brand">SULAYR</div><div class="live"><span class="dot"></span><span id="liveTxt">En directo</span></div></div>
   <div class="hero-txt">
@@ -247,7 +249,15 @@ const endP=e=>{pts.delete(e.pointerId);if(pts.size<2)CTL.pinch=null;if(!pts.size
 addEventListener('pointerup',endP);addEventListener('pointercancel',endP);
 heroEl.addEventListener('wheel',e=>{if(!e.ctrlKey)return;e.preventDefault();CTL.tz=Math.max(.45,Math.min(1.6,CTL.tz*Math.exp(e.deltaY*.01)));if(!CTL.used){CTL.used=true;hint.style.opacity=0}},{passive:false});
 heroEl.addEventListener('dblclick',e=>{if(skip(e.target))return;CTL.ty=0;CTL.tp=0;CTL.tz=1});
-const OFF=new THREE.Vector3();
+const OFF=new THREE.Vector3(),HP=new THREE.Vector3(),CP=new THREE.Vector3(),CT=new THREE.Vector3();let CF=17,LASTW=-1;
+const gv=(la,lo,h)=>{const[x,z]=toXZ(la,lo);return new THREE.Vector3(x,h*VS,z)};
+const WP=[{n:''},
+ {sel:'#hoy',n:'Pradollano y Borreguiles · 2.100–2.700 m',P:gv(37.128,-3.468,2700),T:gv(37.085,-3.385,2350),f:30},
+ {sel:'#comparador',n:'Veleta y Mulhacén · las cumbres',P:gv(37.115,-3.29,3900),T:gv(37.056,-3.34,3050),f:32},
+ {sel:'#acceso',n:'Valle del Genil · subida por la A-395',P:gv(37.17,-3.575,1650),T:gv(37.105,-3.43,1800),f:34},
+ {sel:'#luz',n:'Cara sur · la luz sobre la cumbre',P:gv(36.995,-3.50,3500),T:gv(37.06,-3.36,3000),f:30},
+ {sel:'#historias',n:'Mulhacén · 3.479 m',P:gv(36.985,-3.27,3300),T:gv(37.053,-3.311,3250),f:30}];
+WP.forEach(w=>{w.node=w.sel?document.querySelector(w.sel):null});
 
 // --- luz real según la hora
 function sunPos(ms,lat,lon){const r=Math.PI/180,d=ms/86400000-10957.5,M=r*(357.5291+.98560028*d),C=r*(1.9148*Math.sin(M)+.02*Math.sin(2*M)+.0003*Math.sin(3*M)),L=M+C+r*102.9372+Math.PI,e=r*23.4397,dec=Math.asin(Math.sin(e)*Math.sin(L)),ra=Math.atan2(Math.sin(L)*Math.cos(e),Math.cos(L)),H=r*(280.16+360.9856235*d)+r*lon-ra,p=r*lat;
@@ -262,7 +272,7 @@ const KF=[ // alt solar → luz. Entre -7° y 8°: hora azul, alpenglow rosado y
 const GLOWK=a=>a<-9||a>12?0:a<-2?(a+9)/7*.55:a<3?.55:Math.max(0,.55*(1-(a-3)/9));
 const hx=h=>[parseInt(h.slice(1,3),16),parseInt(h.slice(3,5),16),parseInt(h.slice(5,7),16)],lc=(a,b,k)=>a.map((x,i)=>x+(b[i]-x)*k),rgb=a=>`rgb(${a.map(Math.round)})`;
 function sky(alt){let i=0;while(i<KF.length-2&&alt>KF[i+1].a)i++;const A=KF[i],B=KF[i+1],k=Math.max(0,Math.min(1,(alt-A.a)/(B.a-A.a)));const o={};for(const key of['sun','sc','sh','low','mid','fog','glow'])o[key]=lc(A[key],B[key],k);for(const key of['lit','amb','lights'])o[key]=A[key]+(B[key]-A[key])*k;o.top=lc(hx(A.top),hx(B.top),k);o.hor=lc(hx(A.hor),hx(B.hor),k);o.band=lc(hx(A.band),hx(B.band),k);return o}
-let TOVR=null;const hero=document.getElementById('hero');
+let TOVR=null;const hero=document.getElementById('hero'),bg3d=document.getElementById('bg3d'),veil=document.getElementById('veil');
 function applyLight(ms){const sp=sunPos(ms,37.0563,-3.366),o=sky(sp.alt);const ca=Math.cos(Math.max(sp.alt,4)*Math.PI/180);
  const dir=sp.alt>-4?new THREE.Vector3(-Math.sin(sp.A)*ca,Math.sin(Math.max(sp.alt,4)*Math.PI/180),Math.cos(sp.A)*ca):new THREE.Vector3(-.4,.7,.35);
  const L=(u,v,k)=>u.lerp(v,k),kk=.06;
@@ -271,7 +281,7 @@ function applyLight(ms){const sp=sunPos(ms,37.0563,-3.366),o=sky(sp.alt);const c
  uni.uSunCol.value.lerp(new THREE.Color(...o.sc),kk);uni.uShadowCol.value.lerp(new THREE.Color(...o.sh),kk);uni.uLow.value.lerp(new THREE.Color(...o.low),kk);uni.uMid.value.lerp(new THREE.Color(...o.mid),kk);uni.fogColor.value.lerp(new THREE.Color(...o.fog),kk);
  uni.uLit.value+=(o.lit-uni.uLit.value)*kk;uni.uAmb.value+=(o.amb-uni.uAmb.value)*kk;if(LIGHTS)LIGHTS.opacity+=(o.lights-LIGHTS.opacity)*kk;
  uni.uGlow.value.lerp(new THREE.Color(...o.glow),kk);uni.uGlowK.value+=(GLOWK(sp.alt)-uni.uGlowK.value)*kk;
- const hz=innerWidth>900?36:46;hero.style.background=`linear-gradient(180deg,${rgb(o.top)} 0%,${rgb(o.band)} ${hz*.55}%,${rgb(o.hor)} ${hz}%,${rgb(o.fog.map(x=>x*255))} ${hz+22}%)`;return sp}
+ const hz=innerWidth>900?36:46;bg3d.style.background=`linear-gradient(180deg,${rgb(o.top)} 0%,${rgb(o.band)} ${hz*.55}%,${rgb(o.hor)} ${hz}%,${rgb(o.fog.map(x=>x*255))} ${hz+22}%)`;return sp}
 const sunT=sunTimes(Date.now(),37.0563,-3.366,3396),today=new Date();
 const PRESETS={ahora:null,amanecer:+sunT.rise+6*60000,dia:new Date(today.getFullYear(),today.getMonth(),today.getDate(),13,30).getTime(),atardecer:+sunT.set+3*60000,noche:new Date(today.getFullYear(),today.getMonth(),today.getDate(),22,0).getTime()};
 const q=new URLSearchParams(location.search).get('luz');if(q&&q in PRESETS)TOVR=PRESETS[q];
@@ -281,17 +291,29 @@ const t0=performance.now();
 function frame(now){applyLight(TOVR??Date.now());const t=(now-t0)/1000;
  const intro=Math.min(t/7,1),e=1-Math.pow(1-intro,3);
  const k=.08;CTL.yaw+=(CTL.ty-CTL.yaw)*k;CTL.pitch+=(CTL.tp-CTL.pitch)*k;CTL.zoom+=(CTL.tz-CTL.zoom)*k;
- const sway=(Math.sin(t*.05)*.5+mx*.8)*(CTL.used?.15:1);
- OFF.set(cx0+sway*.6-target.x,camH+1.4*(1-e)-my*.08-target.y,cz0-.8*(1-e)-target.z);
- const r0=OFF.length(),az=Math.atan2(OFF.x,OFF.z)+CTL.yaw,el=Math.asin(OFF.y/r0)+CTL.pitch,rr=r0*(.55+.45*CTL.zoom);
- cam.position.set(target.x+rr*Math.cos(el)*Math.sin(az),target.y+rr*Math.sin(el),target.z+rr*Math.cos(el)*Math.cos(az));
- {const la=B.n-(cam.position.z+SZ/2)/SZ*(B.n-B.s),lo=B.w+(cam.position.x+SX/2)/SX*(B.e-B.w);const g=hAt(la,lo)*VS+.08;if(cam.position.y<g)cam.position.y=g}
- const fz=cam.userData.fov0||(cam.userData.fov0=cam.fov);const nf=fz*(.6+.4*CTL.zoom);if(Math.abs(cam.fov-nf)>.01){cam.fov=nf;cam.updateProjectionMatrix()}
- cam.lookAt(target.x,target.y,target.z);
+ // entrada: barrido desde arriba a la izquierda hasta la vista desde Granada
+ const ie=t<6.5?(t/6.5<.5?4*Math.pow(t/6.5,3):1-Math.pow(-2*t/6.5+2,3)/2):1;
+ const sway=(Math.sin(t*.05)*.5+mx*.8)*(CTL.used?.15:1)*ie;
+ OFF.set(cx0+sway*.6-target.x,camH-my*.08*ie-target.y,cz0-target.z);
+ const r0=OFF.length(),az=Math.atan2(OFF.x,OFF.z)+CTL.yaw-.75*(1-ie),el=Math.asin(OFF.y/r0)+CTL.pitch+.42*(1-ie),rr=r0*(.55+.45*CTL.zoom)*(1+.25*(1-ie));
+ HP.set(target.x+rr*Math.cos(el)*Math.sin(az),target.y+rr*Math.sin(el),target.z+rr*Math.cos(el)*Math.cos(az));
+ const fz=cam.userData.fov0||(cam.userData.fov0=cam.fov);
+ // recorrido al hacer scroll: cada sección lleva la cámara a otro sitio de la sierra
+ const y=scrollY+innerHeight*.5;let wi=0;for(let i=1;i<WP.length;i++){const el=WP[i].node;if(el&&el.offsetTop<=y)wi=i}
+ const W0=WP[wi];let dP,dT,dF;
+ if(wi===0){dP=HP;dT=target;dF=fz*(.6+.4*CTL.zoom)}else{const o=Math.sin(t*.07)*.18;dT=W0.T;const v=W0.P.clone().sub(W0.T);const ca=Math.cos(o),sa=Math.sin(o);dP=new THREE.Vector3(v.x*ca-v.z*sa,v.y,v.x*sa+v.z*ca).add(W0.T);dF=W0.f}
+ const rate=t<6.5||(wi===0&&CP.distanceTo(HP)<.05)?1:.025;
+ CP.lerp(dP,rate);CT.lerp(dT,rate);CF+=(dF-CF)*rate;
+ cam.position.copy(CP);
+ {const la=B.n-(cam.position.z+SZ/2)/SZ*(B.n-B.s),lo=B.w+(cam.position.x+SX/2)/SX*(B.e-B.w);const g=hAt(la,lo)*VS+.08;if(cam.position.y<g){cam.position.y=g;CP.y=g}}
+ if(Math.abs(cam.fov-CF)>.01){cam.fov=CF;cam.updateProjectionMatrix()}
+ cam.lookAt(CT.x,CT.y,CT.z);
+ const sp=Math.min(1,scrollY/innerHeight);veil.style.opacity=(sp*.78).toFixed(3);labels.style.opacity=wi===0?1-sp*1.6:0;
+ if(wi!==LASTW){LASTW=wi;document.getElementById('wpk').style.opacity=wi?1:0;document.getElementById('wpkTxt').textContent=W0.n||''}
  if(window.NIEVE)uni.uIso.value+=(window.NIEVE-40-uni.uIso.value)*.05;
  renderer.render(scene,cam);
  const r=canvas.getBoundingClientRect();
- PEAKS.forEach(p=>{const v=p.v.clone().project(cam);p.el.style.left=(v.x+1)/2*r.width+'px';p.el.style.top=(1-v.y)/2*r.height+'px';p.el.style.opacity=(v.z<1&&e>.85)?1:0});
+ PEAKS.forEach(p=>{const v=p.v.clone().project(cam);p.el.style.left=(v.x+1)/2*r.width+'px';p.el.style.top=(1-v.y)/2*r.height+'px';p.el.style.opacity=(v.z<1&&ie>.9)?1:0});
  requestAnimationFrame(frame)}
 requestAnimationFrame(frame);
 // --- reveal
